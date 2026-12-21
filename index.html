@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Большая новогодняя игра</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: праздничный ведущий на большом экране: крупно, спокойно, без лишних плашек
+   IDEA: зимний вечер «Софьи»: программа как афиша, снег, звонки-колокольчики
+   PICTURE: снег в меню, пьедестал в финале, крупные карточки раундов
+   COLOUR and TYPE: ночной синий, оранжевый и зелёный логотипа, жёлтый акцент; Nunito
+   LAYOUT: сверху очки команд, ниже экран номера программы, заголовки по центру */
+:root{color-scheme:dark;--bg:#0c1a33;--card:#142849;--card2:#1b335c;--line:#2a4878;--txt:#f4f8ff;--mut:#a8bcdc;--gold:#fa8708;--yel:#ffc928;--red:#e5484d;--ok:#7cb048;--grn:#95c066;--F:Nunito,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}html{background:var(--bg)}
+body{background:radial-gradient(1200px 700px at 50% -20%,#21447e 0%,var(--bg) 62%) fixed;color:var(--txt);font:600 18px/1.5 var(--F);min-height:100vh;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+h1,h2,h3{font-family:var(--F);font-weight:900;line-height:1.12;text-wrap:balance}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 16px 100px;position:relative;z-index:1}
+.hide{display:none!important}
+.btn{background:var(--gold);color:#fff;font-weight:900;padding:14px 24px;border-radius:16px;font-size:18px;box-shadow:0 5px 0 #c46900;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c46900}
+.btn.ghost{background:var(--card2);color:var(--txt);box-shadow:0 5px 0 #071024}
+.btn.ok{background:var(--ok);color:#fff;box-shadow:0 5px 0 #5a8a2c}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 5px 0 #8d1f2d}
+.btn.sm{padding:10px 16px;font-size:16px;border-radius:12px}
+.btn:disabled{opacity:.4}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+input,textarea{background:#0a1529;border:2px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;outline:none;width:100%}
+input:focus,textarea:focus,button:focus-visible{border-color:var(--gold);outline:2px solid var(--gold);outline-offset:1px}
+textarea{min-height:140px;line-height:1.45}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" style="position:fixed;inset:0;pointer-events:none;z-index:0"></canvas>
+<canvas id="cf" style="position:fixed;inset:0;pointer-events:none;z-index:70"></canvas>
+
+<style>
+#bar{position:sticky;top:0;z-index:30;background:#0a1529f0;backdrop-filter:blur(6px);border-bottom:2px solid var(--gold)}
+#bar .in{max-width:1180px;margin:0 auto;padding:8px 12px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}
+#bar .in::-webkit-scrollbar{display:none}
+.chip{flex:1 0 auto;background:var(--card);border:2px solid color-mix(in srgb,var(--c) 60%,var(--line));border-radius:14px;padding:6px 12px;display:flex;align-items:center;gap:8px;min-width:120px}
+.chip .e{font-size:24px}
+.chip .nm{font-size:13px;color:var(--mut);font-weight:800;white-space:nowrap;text-align:left}
+.chip .pt{font-weight:900;font-size:24px;color:var(--c);text-align:left;line-height:1}
+.chip.lead{box-shadow:0 0 0 3px var(--yel)}
+.chip.lead .nm::after{content:" 👑"}
+#brkmini{flex:0 0 auto;font-weight:900;color:var(--yel);padding:0 6px}
+.fab{position:fixed;right:12px;z-index:40;width:56px;height:56px;border-radius:50%;background:var(--card2);border:2px solid var(--line);font-size:24px;box-shadow:0 6px 18px #0008}
+#bellB{bottom:78px;background:var(--yel);border-color:#e0a800}
+#sndB{bottom:12px}
+.logo{filter:drop-shadow(0 6px 14px #000c)}
+#sayB{bottom:144px}
+</style>
+<header id="bar" class="hide"><div class="in" id="barIn"></div></header>
+<button class="fab" id="bellB" title="Звонок" aria-label="Звонок">🔔</button>
+<button class="fab" id="sayB" title="Повторить объявление" aria-label="Повторить объявление">🗣️</button>
+<button class="fab" id="sndB" title="Звук" aria-label="Звук">🔊</button>
+
+<!-- ============ НАСТРОЙКИ ============ -->
+<style>
+.hero{text-align:center;padding:20px 0 6px}
+.hero h1{font-size:clamp(34px,7vw,62px);margin:8px 0 0;color:var(--gold)}
+.hero p{color:var(--mut);margin:10px 0 0;font-size:19px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:16px 0}
+.panel h2{font-size:22px;margin:0 0 6px}
+.panel .mut{margin:0 0 10px;font-size:16px}
+.trow{display:grid;grid-template-columns:52px 64px minmax(0,1fr) 44px;gap:8px;align-items:center;margin:8px 0}
+.sw{width:44px;height:44px;border-radius:12px;border:2px solid #fff4}
+.ppl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ppl label{font-weight:900;display:block;margin-bottom:4px}
+.ppl textarea{min-height:170px}
+.prow{display:grid;grid-template-columns:44px minmax(0,1.3fr) 70px minmax(0,1fr) 84px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.prow .tt{font-weight:800;display:flex;gap:6px;align-items:center}
+.prow .new{background:var(--gold);color:#fff;font-size:11px;padding:1px 6px;border-radius:6px}
+.prow input[type=checkbox]{width:26px;height:26px;accent-color:var(--gold)}
+.ud{display:flex;gap:4px}.ud button{background:var(--card2);border-radius:10px;width:40px;height:40px}
+details.spoil summary{cursor:pointer;font-weight:900;font-size:19px;padding:6px 0}
+.lab{font-weight:900;margin:14px 0 4px}.lab small{font-weight:600;color:var(--mut)}
+@media(max-width:700px){.prow{grid-template-columns:40px minmax(0,1fr) 64px}.prow .pz,.prow .ud{grid-column:2/4}}
+</style>
+<section id="setup" class="wrap hide">
+  <div class="ctl" style="justify-content:flex-start"><button class="btn ghost sm" id="setBack">← К программе</button></div>
+  <div class="hero"><img class="logo" src="logo.png" alt="Софья" width="130" height="130"><h1>Большая новогодняя игра</h1><p>Корпоратив «Софьи»</p></div>
+  <div class="panel"><h2>Команды</h2><div id="teamsEd"></div>
+    <div class="ctl" style="justify-content:flex-start;margin-top:10px"><button class="btn ghost sm" id="addTeam">＋ Команда</button></div></div>
+  <div class="panel"><h2>Участники</h2><p class="mut">По одному имени в строке. Игра будет случайно вызывать людей на конкурсы и тосты так, чтобы поучаствовали все.</p><div class="ppl" id="pplEd"></div></div>
+  <div class="panel"><h2>Призы командам за места</h2><div id="prizesEd"></div></div>
+  
+  <div class="panel"><details class="spoil"><summary>🙈 Вопросы и списки (не открывайте, если сами играете)</summary>
+    <div class="lab">Предсказания <small>— строка: предсказание | подарок</small></div><textarea data-k="pred" style="min-height:220px"></textarea>
+    <div class="lab">Угадай, о ком речь <small>— строка: факт | имя</small></div><textarea data-k="facts"></textarea>
+    
+    <div class="lab">Слова для крокодила</div><textarea data-k="croc"></textarea>
+  </details></div>
+  <div class="ctl"><button class="btn" id="goGame" style="font-size:21px;padding:18px 32px">К программе вечера →</button></div>
+  <div class="ctl" style="margin-top:28px"><button class="btn red sm" id="resetAll">Сбросить очки и прогресс</button></div>
+</section>
+
+<!-- ============ ПРОГРАММА ============ -->
+<style>
+.ph{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0 16px}
+.ph h1{font-size:clamp(28px,5vw,46px);margin:0}
+.ph p{margin:4px 0 0;color:var(--mut)}
+.plist{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:44px 52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;text-align:left;width:100%}
+.it .no{font-weight:800;color:var(--mut);font-size:15px}
+.it .em{font-size:32px;text-align:center}
+.it .nm{font-weight:900;font-size:clamp(18px,2.4vw,22px)}
+.it .sub{color:var(--mut);font-size:14px}
+.it .st{font-weight:900;color:var(--mut);font-size:14px;white-space:nowrap}
+.it.done{opacity:.5}.it.done .st{color:var(--grn)}
+.it.next{border-color:var(--gold);box-shadow:0 0 0 4px #fa870833}.it.next .st{color:var(--gold)}
+@media(max-width:600px){.it{grid-template-columns:28px 36px minmax(0,1fr);gap:8px}.it .st{grid-column:3}.it .em{font-size:26px}}
+</style>
+<section id="host" class="wrap hide">
+  <div class="ctl" style="justify-content:flex-start"><button class="btn ghost sm" id="hostBack">← К программе</button></div>
+  <h1 style="margin:10px 0">📋 Для ведущего</h1>
+  <div class="panel"><h2>🎁 Призы</h2><p class="mut">По одному в строке. Можно писать, за какой конкурс.</p><textarea id="hostPrz" rows="12" style="width:100%"></textarea></div>
+  <div class="panel"><h2>🔮 Предсказания и подарки</h2><p class="mut">✓ — уже выпало (и кому). Править текст и подарки — в настройках.</p><div id="hostPred"></div></div>
+</section>
+<section id="mus" class="wrap hide">
+  <div class="ctl" style="justify-content:flex-start"><button class="btn ghost sm" id="musBack">← К программе</button></div>
+  <h1 style="margin:10px 0">🎵 Музыка</h1>
+  <p class="mut">Музыка продолжает играть, когда вы переходите к другим номерам. Остановить — кнопкой ⏹ здесь или в верхней строке.</p>
+  <div id="musList"></div>
+</section>
+<section id="prog" class="wrap hide">
+  <div class="ph"><div style="display:flex;gap:16px;align-items:center"><img class="logo" src="logo.png" alt="Софья" width="84" height="84"><div><h1>Программа вечера</h1><p id="progInfo"></p></div></div>
+    <div class="ctl"><button class="btn ghost sm" id="toSet">⚙ Настройки</button><button class="btn ghost sm" id="toHost">📋 Для ведущего</button><button class="btn ghost sm" id="toMus">🎵 Музыка</button></div></div>
+  <div class="plist" id="plist"></div>
+</section>
+
+<!-- ============ ЭКРАН НОМЕРА ============ -->
+<style>
+.bk{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.bt{text-align:center;margin:6px 0 10px}
+.bt .be{font-size:54px;line-height:1}
+.bt h1{font-size:clamp(28px,5vw,48px);margin:6px 0 0}
+details.rules{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px auto;max-width:900px}
+details.rules summary{cursor:pointer;font-weight:800;color:var(--mut);text-align:center}
+details.rules p{margin:8px 0 2px;font-size:18px}
+details.rules .small{font-size:15px;color:var(--mut);margin-top:8px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,34px);margin:14px 0;text-align:center}
+.big{font-weight:900;font-size:clamp(44px,10vw,100px);line-height:1}
+.say{font-weight:900;font-size:clamp(24px,4.4vw,44px);line-height:1.22;max-width:980px;margin:10px auto;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.say+.ctl{margin-top:28px}
+.hint{color:var(--mut);margin:12px 0}
+.bf{margin:46px 0 0;display:flex;justify-content:center}
+.pl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+.tb{background:var(--card2);border:3px solid color-mix(in srgb,var(--c) 55%,var(--line));border-radius:18px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;min-height:100px;justify-content:center}
+.tb b{font-size:20px}.tb small{color:var(--mut);font-weight:800;min-height:20px;font-size:15px}
+.tb .who{color:var(--yel);font-weight:900;font-size:19px;line-height:1.25}
+.tb.on{background:color-mix(in srgb,var(--c) 28%,var(--card));border-color:var(--c)}
+.tb .pb{position:absolute;top:-12px;left:-8px;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:19px}
+.tb .pb:empty{display:none}
+.note{color:var(--yel);text-align:center;font-weight:800;min-height:24px}
+.stars{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.stars button{font-size:50px;background:none;filter:grayscale(1) opacity(.3);transition:transform .15s}
+.stars button.on{filter:none;transform:scale(1.1)}
+.tsel{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.tsel button{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:900;font-size:18px}
+.tsel button.on{background:var(--ok);border-color:var(--ok)}
+.pcard{position:relative;min-height:clamp(260px,40vh,400px);display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#2a4f8c,#142849 70%);border:3px solid var(--yel);border-radius:32px;padding:64px 32px 34px;margin:0 auto;max-width:1060px;box-shadow:0 0 0 7px #ffc92820,0 20px 44px #0008;overflow:hidden}
+.pcard::before{content:"";position:absolute;left:-10px;right:-10px;top:0;height:46px;background:radial-gradient(60px 26px at 30px 0,transparent 24px,#ffc92855 25px 27px,transparent 28px) 0 0/60px 46px repeat-x}
+.pcard::after{content:"";position:absolute;left:0;right:0;top:20px;height:22px;background:radial-gradient(circle,#ff7a85 0 7px,transparent 8px) 15px 0/180px 22px repeat-x,radial-gradient(circle,#ffc928 0 7px,transparent 8px) 75px 0/180px 22px repeat-x,radial-gradient(circle,#95c066 0 7px,transparent 8px) 135px 0/180px 22px repeat-x;animation:tw 1.4s infinite alternate}
+@keyframes tw{from{opacity:.55}to{opacity:1;filter:drop-shadow(0 0 8px #ffc928)}}
+.pcard .say{margin:0;font-size:clamp(32px,5.4vw,62px)}
+.gift{margin-top:22px;color:var(--mut);font-weight:800;font-size:18px}
+.forwho{color:var(--yel);font-weight:900;font-size:clamp(26px,4vw,42px);margin-bottom:12px}
+</style>
+<section id="blk" class="wrap hide"></section>
+
+<!-- ============ КВИЗ: РАУНДЫ ============ -->
+<style>
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;margin-top:10px}
+.rtile{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,var(--card)) 0%,var(--card) 75%);border:3px solid color-mix(in srgb,var(--c) 55%,var(--line));border-radius:26px;padding:30px 20px;min-height:clamp(220px,34vh,340px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.rtile .ri{font-size:clamp(64px,9vw,96px);line-height:1}
+.rtile .rn{font-weight:900;font-size:clamp(28px,4vw,42px)}
+.rtile .rs{color:var(--mut);font-weight:800;font-size:18px}
+.rtile.done{opacity:.55}
+</style>
+<section id="quiz" class="wrap hide">
+  <div class="bk"><button class="btn ghost sm" id="qzBack">← Программа</button></div>
+  <div class="bt"><div class="be">❓</div><h1 id="qzT">Квиз</h1></div>
+  <details class="rules"><summary>Правила для ведущего</summary><p id="qzR"></p></details>
+  <div class="rgrid" id="rgrid"></div>
+  <div class="bf"><button class="btn ok" id="qzDone">✓ Квиз окончен — к программе</button></div>
+</section>
+
+<!-- ============ РАУНД НА ЛИСТОЧКАХ ============ -->
+<style>
+.rq{min-height:calc(100vh - 150px);display:flex;flex-direction:column}
+.rbody{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px 4px;gap:18px}
+.step{display:inline-block;background:color-mix(in srgb,var(--c) 25%,var(--card));border:2px solid var(--c);border-radius:999px;padding:6px 16px;font-weight:900}
+.emoji{font-size:clamp(60px,13vw,130px);letter-spacing:.08em;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:860px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 12px;font-weight:900;font-size:clamp(18px,2.6vw,26px);transition:all .3s}
+.opt .k{display:inline-block;width:30px;height:30px;line-height:30px;border-radius:8px;background:var(--card2);color:var(--mut);font-size:15px;margin-right:6px}
+.opt.right{background:color-mix(in srgb,var(--ok) 30%,var(--card));border-color:var(--ok);transform:scale(1.04)}
+.opt.wrong{opacity:.3}
+.ans{background:#16382c;border:2px solid var(--ok);border-radius:22px;padding:20px 24px;max-width:860px;width:100%;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.ans .a{font-weight:900;font-size:clamp(26px,4.4vw,40px)}
+.ans .x{color:#dff3d3;margin-top:12px;font-size:19px;line-height:1.55;text-align:left;border-top:1px solid #7cb04855;padding-top:12px}
+.rfoot{display:flex;flex-direction:column;gap:12px;align-items:center;padding:10px 0}
+.timer{font-weight:900;font-size:21px;min-width:60px}
+.timer.low{color:var(--red);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.15)}}
+.cnt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card2);border:3px solid color-mix(in srgb,var(--c) 55%,var(--line));border-radius:18px;padding:12px 16px;width:100%;max-width:620px}
+.cnt b{font-size:22px;text-align:left}
+.cnt .sp{display:flex;align-items:center;gap:10px}
+.cnt .sp button{width:52px;height:52px;border-radius:14px;background:var(--card);font-size:26px;font-weight:900}
+.cnt .sp span{font-weight:900;font-size:30px;min-width:44px;text-align:center}
+.cnt small{display:block;color:var(--mut);font-weight:800;font-size:15px;text-align:left}
+</style>
+<section id="rv" class="wrap hide"></section>
+
+<!-- ============ ОКНА ============ -->
+<style>
+.modal{position:fixed;inset:0;background:#050b18c8;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;text-align:center;min-width:280px;max-width:640px;width:100%}
+.modal .box h2{margin:0 0 8px}
+.full{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer}
+.full .tap{margin-top:26px;font-weight:700;opacity:.65;font-size:16px}
+#bell{background:radial-gradient(circle at 50% 40%,#21447e,#0c1a33 70%)}
+#bell .bic{font-size:clamp(80px,15vw,160px);animation:swing .6s infinite alternate ease-in-out}
+@keyframes swing{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+#bell .big{color:var(--yel);margin-top:12px;font-size:clamp(42px,9vw,100px)}
+#bell .bsub{font-weight:900;font-size:clamp(22px,3.8vw,38px);margin-top:16px;max-width:900px}
+#cel{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 45%,#0c1a33),#0c1a33 72%)}
+#cel .ce{font-size:clamp(90px,16vw,170px);line-height:1;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+#cel .ct{font-weight:800;font-size:clamp(22px,3.4vw,32px);color:var(--mut);margin-top:16px}
+#cel .cn{font-weight:900;font-size:clamp(42px,8vw,92px);color:var(--c);line-height:1.05;margin-top:4px}
+#cel .cp{margin-top:22px;display:grid;gap:10px}
+#cel .cp div{background:#ffffff14;border:2px solid var(--yel);border-radius:16px;padding:10px 20px;font-weight:900;font-size:clamp(19px,2.8vw,28px)}
+</style>
+<div class="modal hide" id="modal"><div class="box" id="mbox"></div></div>
+<div class="full hide" id="bell"><div class="bic">🔔</div><div class="big" id="bellT"></div><div class="bsub" id="bellS"></div><div class="tap">нажмите, чтобы закрыть</div></div>
+<div class="full hide" id="cel"><div class="ce" id="celE"></div><div class="ct" id="celT"></div><div class="cn" id="celN"></div><div class="cp" id="celP"></div><div class="tap">нажмите, чтобы закрыть</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const pair=l=>{const k=l.indexOf('|');return k<0?[l.trim(),'']:[l.slice(0,k).trim(),l.slice(k+1).trim()]};
+
+/* ================= СПРАВОЧНИКИ ================= */
+const COLORS=['#ff7a85','#6cb8ff','#a6dd6a','#ffb347','#b79bff','#ff8fc7'];
+const PLACE=[50,30,20,10,10,10];
+const BL={
+ intro:{t:'intro',e:'🎙️',n:'Приветствие',min:3,d:'Голос ведущего приветствует гостей, затем звучат аплодисменты, пауза 5 секунд и музыка выхода. Всё идёт само, кнопками можно повторить любую часть.'},
+ pred:{t:'pred',e:'🔮',n:'Предсказания на 2027 год',min:10,v:'Дорогие друзья! Узнаем, что приготовил для вас двадцать седьмой год. Игра сама выберет, кому достанется предсказание, а к каждому предсказанию — маленький подарок.',d:'Игра выбирает человека, он выходит и получает предсказание вместе с маленьким подарком. Подарок — шуточная «иллюстрация» к предсказанию. Очков нет.'},
+ quiz1:{t:'quiz',e:'❓',n:'Квиз · часть 1',min:25,rounds:['art','science','sport','lit'],v:'Начинаем квиз! Будет несколько раундов по пять вопросов. Записывайте ответы командой на листочке. После пятого вопроса листочки сдаются ведущему, и мы вместе проверим ответы. За каждый верный ответ — десять очков.',d:'Раунд — 5 вопросов. Команды пишут ответы на листочке, после пятого вопроса сдают листочки. Потом на экране открываются правильные ответы, ведущий проверяет и вводит, сколько верных у каждой команды. Верный ответ — 10 очков.'},
+ p3:{t:'perf',team:3,min:5},
+ p4:{t:'perf',team:4,min:5},
+ toast5:{t:'toast',e:'🥂',n:'Тост',min:5,tt:4,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
+ toast1:{t:'toast',e:'🥂',n:'Тост',min:5,tt:0,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
+ who:{t:'round',e:'🕵️',n:'Угадай, о ком речь',min:8,round:'who',v:'Игра «Угадай, о ком речь». Сейчас прозвучат удивительные факты о ваших коллегах. Записывайте на листочке, о ком каждый факт. Ответы откроем в самом конце.',d:'Ведущий читает факты о коллегах — имён на экране нет. Команды пишут на листочке, о ком каждый факт. В конце листочки сдают, на экране открываются ответы. Верный ответ — 10 очков.'},
+ puzzle:{t:'race',e:'🧩',n:'Найди пазлы и собери',min:10,clock:true,v:'Внимание! По залу спрятаны кусочки пазлов. Каждая команда ищет и собирает чужую картинку. Кто первым соберёт — тот победил!',d:'Части пазлов спрятаны по залу. Спорт собирает пазл «Садика», Садик — «Молодёжи», Молодёжь — «Учителей», Учителя — «Администрации», Администрация — «Спорта». Запустите секундомер и нажимайте на команду, как только она собрала картинку.'},
+ brk1:{t:'break',e:'💃',n:'Танцпол и перекур',min:15,v:'Объявляется перерыв! Танцпол открыт. Мы позовём вас звонком.'},
+ melody:{t:'round',e:'🎼',n:'Угадай мелодию',min:8,round:'mel',v:'Угадай мелодию! Слушайте внимательно и записывайте на листочке название каждой мелодии.',d:'Звучит мелодия — команды пишут на листочке название. После последней мелодии листочки сдают, на экране открываются ответы. Верный ответ — 10 очков.'},
+ p1:{t:'perf',team:1,min:5},
+ hands:{t:'race',e:'🍊',n:'Не мои руки',min:7,clock:true,pick:2,prize:'Сладкий приз каждому из пары',v:'Конкурс «Не мои руки»! От каждой команды выходит пара. Один прячет руки за спину, второй встаёт сзади и своими руками чистит мандарин и кормит партнёра. Кто быстрее съест мандарин — победил!',d:'Игра выбирает пару от каждой команды. Один прячет руки за спину, второй садится сзади и своими руками чистит мандарин и кормит партнёра. Нажимайте на команду, как только мандарин съеден.'},
+ toast2:{t:'toast',e:'🥂',n:'Тост',min:5,tt:1,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
+ quiz2:{t:'quiz',e:'❓',n:'Квиз · часть 2',min:25,rounds:['ny','emoji','food','animals'],v:'Вторая часть квиза! Правила те же: пять вопросов в раунде, ответы пишем на листочке, потом сдаём и проверяем.',d:'Правила те же: 5 вопросов, листочки, потом ответы и подсчёт.'},
+ p0:{t:'perf',team:0,min:5},
+ dance:{t:'dance',e:'🕺',n:'Повтори танец',min:8,pick:1,v:'Танцевальный конкурс! От каждой команды выходит один человек. На экране будут появляться задания — изображайте их в танце. Победителя выберет зал аплодисментами!',d:'Игра выбирает по одному человеку от команды. Нажмите «Играем»: полторы минуты под музыку на экране меняются задания, все танцуют одновременно. Потом откроется экран начисления очков — победителя выбирает зал.'},
+ brk2:{t:'break',e:'💃',n:'Танцпол и перекур',min:15,v:'Объявляется перерыв! Танцпол открыт. Мы позовём вас звонком.'},
+ p2:{t:'perf',team:2,min:5},
+ toast4:{t:'toast',e:'🥂',n:'Тост',min:5,tt:3,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
+ toast3:{t:'toast',e:'🥂',n:'Тост',min:5,tt:2,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
+ croc:{t:'croc',e:'🐊',n:'Новогодний крокодил',min:8,v:'Новогодний крокодил! От каждой команды выходит один человек и без слов показывает загаданное слово. Команда, которая угадала, получает двадцать очков!',d:'Игра выбирает показывающего от каждой команды. Потом по очереди: ведущий смотрит слово на экране и говорит его показывающему на ухо, запускает минуту, затем отмечает, какие команды угадали (+20).'},
+ tree:{t:'tree',e:'🎀',n:'Наряди ёлку',min:7,v:'Конкурс «Наряди ёлку»! Каждая команда за три минуты превращает своего участника в новогоднюю ёлку. Победителя выберет зал аплодисментами!',d:'Каждая команда за 3 минуты превращает одного участника в ёлку: мишура, дождик, шарики, салфетки. Победителя выбирает зал.'},
+ final:{t:'final',e:'🏆',n:'Награждение',min:10,v:'Настало время подвести итоги нашей большой новогодней игры!',d:'Объявляйте места с последнего.'}
+};
+const PERF_D='Команда показывает свой номер. Жюри ставит от 1 до 5 звёзд, каждая звезда — 10 очков. За овации зала +5.';
+const ORDER=['intro','pred','quiz1','p3','toast1','who','puzzle','brk1','melody','p1','toast2','hands','quiz2','p0','toast3','dance','brk2','p2','toast4','croc','p4','toast5','tree','final'];
+const MOVES=[['🌭','Танец сосисок'],['🐧','Замёрзший пингвин'],['💡','Мигающая гирлянда'],['👠','Снегурочка на каблуках по гололёду'],['🍮','Дрожащий холодец'],['🍊','Мандарин, который не даёт себя почистить'],['🎅','Дед Мороз потерял мешок с подарками'],['🥗','Оливье в тазике'],['🤖','Робот-пылесос застрял под диваном'],['🍾','Шампанское, которое вот-вот откроется'],['⛄','Тающий снеговик'],['🐔','Курица на дискотеке'],['⏰','Опаздываю на работу 1 января'],['🎄','Ёлка, которую наряжают'],['🦢','Лебедь, но в валенках'],['🏃‍♀️','Бег за последней скидкой'],['🐟','Селёдка под шубой'],['🥶','Ждём автобус в −30'],['🛁','Ипполит в пальто под душем'],['🧚','Фея, у которой сел телефон'],['💃','Звезда дискотеки 80-х'],['🦆','Утка, которая очень спешит'],['😴','Утро 1 января']];
+
+/* ================= ВОПРОСЫ (пример, заменим) ================= */
+const ROUNDS={
+ny:{n:'Новый год',i:'🎄',c:'#ff7a85',q:[
+ {t:'choice',p:'Кто в России перенёс начало года на 1 января?',o:['Иван Грозный','Пётр I','Екатерина II','Николай I'],c:1,x:'Указ вышел в декабре 1699 года: встречать 1700 год 1 января, украшать дома еловыми ветками и пускать фейерверки. До этого Новый год на Руси отмечали 1 сентября.'},
+ {t:'text',p:'Какой город с конца 1990-х считается официальной «родиной» Деда Мороза?',a:'Великий Устюг',x:'Проект «Великий Устюг — родина Деда Мороза» запустили в 1998 году. Там есть вотчина Деда Мороза и его почта.'},
+ {t:'choice',p:'В какой стране Деда Мороза зовут Йоулупукки?',o:['Норвегия','Эстония','Финляндия','Исландия'],c:2,x:'Йоулупукки живёт в Лапландии, его «официальная» деревня — в Рованиеми, на Полярном круге. Дословно имя значит «рождественский козёл».'},
+ {t:'choice',p:'В каком году в СССР снова разрешили новогоднюю ёлку после запрета?',o:['1925','1935','1945','1955'],c:1,x:'В конце 1935 года в «Правде» вышло письмо Павла Постышева с предложением устроить детям ёлку. Её вернули уже как новогоднюю, а не рождественскую.'},
+ {t:'choice',p:'Кто написал пьесу «Снегурочка»?',o:['Александр Островский','Николай Гоголь','Антон Чехов','Самуил Маршак'],c:0,x:'Островский написал эту «весеннюю сказку» в 1873 году. Музыку к первой постановке сочинил Чайковский, позже Римский-Корсаков написал по ней оперу.'}]},
+emoji:{n:'Кино в эмодзи',i:'🎬',c:'#ffd84d',q:[
+ {t:'emoji',p:'Какой это фильм?',e:'🛁✈️🔑🚪',a:'«Ирония судьбы, или С лёгким паром!»',x:'31 декабря друзья идут в баню, а Женю Лукашина по ошибке отправляют в Ленинград, где стоит такая же квартира. Фильм показывают каждый Новый год с 1976 года.'},
+ {t:'emoji',p:'Какой это фильм?',e:'🤴🔁🧹🏢',a:'«Иван Васильевич меняет профессию»',x:'Инженер Шурик собрал машину времени, и Иван Грозный оказался в московской квартире, а управдом Бунша — на троне. Обе роли сыграл Юрий Яковлев.'},
+ {t:'emoji',p:'Какой это фильм?',e:'💼❤️👓📊',a:'«Служебный роман»',x:'Статистик Новосельцев ухаживает за строгой начальницей Калугиной ради повышения, а влюбляется по-настоящему. Фильм Рязанова 1977 года.'},
+ {t:'emoji',p:'Какой это фильм?',e:'🧸👨‍🏫🪖🏜️',a:'«Джентльмены удачи»',x:'Заведующий детским садом Трошкин похож на бандита Доцента, и его отправляют к уголовникам, чтобы найти шлем Александра Македонского. Обе роли сыграл Евгений Леонов.'},
+ {t:'emoji',p:'Какой это фильм?',e:'🎻❌🔥📦🤚',a:'«Кин-дза-дза!»',x:'Прораб и студент попадают на планету Плюк, где надо приседать и говорить «Ку!», а спички — главная ценность. 🎻❌ — «Скрипач не нужен!».'}]},
+food:{n:'Еда',i:'🍽️',c:'#ffb347',q:[
+ {t:'text',p:'Кто такой Оливье, в честь которого назван салат?',a:'Французский повар Люсьен Оливье',x:'В 1860-х он держал в Москве ресторан «Эрмитаж». Оригинальный рецепт с рябчиками и раковыми шейками держался в секрете.'},
+ {t:'text',p:'Какой соус, по самой популярной версии, назван в честь города Маон на острове Менорка?',a:'Майонез',x:'В 1756 году французы взяли Маон, и, по легенде, повар герцога Ришелье за неимением сливок взбил яйца с оливковым маслом.'},
+ {t:'text',p:'Как называется грузинский глиняный сосуд, в котором вино бродит, закопанный в землю?',a:'Квеври',x:'Технологии около 8000 лет. В 2013 году метод внесли в список нематериального наследия ЮНЕСКО.'},
+ {t:'choice',p:'Из какого молока делают настоящий рокфор?',o:['Коровьего','Козьего','Овечьего','Буйволиного'],c:2,x:'Только из молока овец породы лакон. Сыр созревает в известняковых пещерах у деревни Рокфор-сюр-Сульзон.'},
+ {t:'choice',p:'Сколько лет самому древнему мёду в мире, найденному в Грузии?',o:['Около 500','Около 1500','Около 5500','Около 15 000'],c:2,x:'В 2003 году его нашли в гробнице под Боржоми, в глиняных сосудах. Ему около 5500 лет.'}]},
+animals:{n:'Животные',i:'🐾',c:'#a6dd6a',q:[
+ {t:'choice',p:'С какой скоростью может бежать гепард?',o:['До 60 км/ч','До 80 км/ч','До 110 км/ч','До 150 км/ч'],c:2,x:'Гепард разгоняется до 100–110 км/ч, но держит такую скорость всего 20–30 секунд, а потом перегревается.'},
+ {t:'text',p:'Какой маленький зверёк из Австралии прославился как «самое счастливое животное в мире»?',a:'Квокка',x:'Мордочка квокки устроена так, что кажется, будто она улыбается. Трогать и кормить квокк туристам запрещено.'},
+ {t:'text',p:'Какого цвета кожа у белого медведя?',a:'Чёрная',x:'Белым медведя делает мех, а каждый волосок прозрачный и полый внутри. Чёрная кожа помогает поглощать солнечное тепло.'},
+ {t:'choice',p:'Какое животное может спать до 20 часов в сутки?',o:['Ленивец','Коала','Домашняя кошка','Панда'],c:1,x:'Коала ест листья эвкалипта, они почти не дают энергии, и на переваривание уходит много сил.'},
+ {t:'text',p:'Какое животное называют «бессмертным»: став взрослым, оно может снова вернуться в «детскую» стадию?',a:'Медуза Turritopsis («бессмертная медуза»)',x:'При стрессе или старости она превращается обратно в полип и начинает жизнь заново.'}]},
+art:{n:'Искусство',i:'🎨',c:'#ff8fc7',q:[
+ {t:'text',p:'Кто расписал потолок Сикстинской капеллы?',a:'Микеланджело',x:'Он работал около четырёх лет, стоя на лесах. Микеланджело считал себя скульптором и не хотел браться за роспись.'},
+ {t:'choice',p:'Кто написал картину «Девятый вал»?',o:['Шишкин','Айвазовский','Левитан','Репин'],c:1,x:'Айвазовский написал её в 1850 году. Он создал около 6000 картин и работал по памяти, без натуры.'},
+ {t:'text',p:'Как называется техника живописи по сырой штукатурке?',a:'Фреска',x:'От итальянского fresco — «свежий». Высыхая, штукатурка навсегда связывает краску, и исправить ошибку нельзя.'},
+ {t:'choice',p:'Кто нарисовал медведей на картине Шишкина «Утро в сосновом лесу»?',o:['Сам Шишкин','Константин Савицкий','Виктор Васнецов','Иван Крамской'],c:1,x:'Медведей добавил Савицкий, но Павел Третьяков, купив картину, стёр его подпись.'},
+ {t:'text',p:'Какой картиной Пикассо откликнулся на бомбардировку баскского городка в 1937 году?',a:'«Герника»',x:'Чёрно-белое полотно почти 8 метров в длину. Оно висит в мадридском музее королевы Софии.'}]},
+science:{n:'Наука',i:'🔬',c:'#6cb8ff',q:[
+ {t:'text',p:'Какой газ составляет большую часть воздуха?',a:'Азот (около 78%)',x:'Многие думают, что кислород, но его всего около 21%.'},
+ {t:'choice',p:'Какой металл остаётся жидким при комнатной температуре?',o:['Галлий','Ртуть','Цезий','Натрий'],c:1,x:'Ртуть замерзает только при −39 °C. Галлий тает прямо в руке, но при 20 °C он твёрдый.'},
+ {t:'text',p:'Почему небо голубое?',a:'Воздух сильнее рассеивает синий свет',x:'Молекулы воздуха лучше рассеивают короткие синие волны. На закате синий рассеивается по дороге, и остаются красный и оранжевый.'},
+ {t:'choice',p:'Какой химический элемент назван в честь России?',o:['Рубидий','Рутений','Радий','Родий'],c:1,x:'Рутений, от латинского названия Руси. Его открыл в 1844 году профессор Казанского университета Карл Клаус.'},
+ {t:'text',p:'При какой температуре шкалы Цельсия и Фаренгейта показывают одно и то же число?',a:'−40°',x:'По формуле °F = °C × 1,8 + 32: если подставить −40, получится −40.'}]},
+sport:{n:'Спорт',i:'⚽',c:'#ffb347',q:[
+ {t:'text',p:'Из какого вида спорта пришёл термин «хет-трик»?',a:'Из крикета',x:'Боулер, выбивший три калитки тремя подачами подряд, получал в награду шляпу — hat.'},
+ {t:'choice',p:'Какая сборная выигрывала чемпионат мира по футболу больше всех?',o:['Германия','Италия','Бразилия','Аргентина'],c:2,x:'У Бразилии 5 титулов: 1958, 1962, 1970, 1994 и 2002.'},
+ {t:'choice',p:'Какова официальная длина марафона?',o:['40 км','42 км 195 м','42 км ровно','45 км 500 м'],c:1,x:'Такую длину дала Олимпиада 1908 года в Лондоне: старт перенесли к Виндзорскому замку, а финиш — к королевской ложе.'},
+ {t:'text',p:'Кто первым в истории Олимпиад получил оценку 10,0 в спортивной гимнастике?',a:'Надя Команечи, 1976',x:'Ей было 14 лет. Табло не умело показывать 10.00, и высветилось 1.00.'},
+ {t:'choice',p:'Почему в гольфе 18 лунок?',o:['Так было в шотландском календаре','В 1764 году так перестроили поле в Сент-Эндрюсе','Бутылки виски хватало на 18 лунок','Так решил король'],c:1,x:'В Сент-Эндрюсе было 22 лунки, четыре короткие объединили в две, а так как их проходили туда и обратно, получилось 18.'}]},
+lit:{n:'Литература',i:'📚',c:'#b79bff',q:[
+ {t:'text',p:'Как на самом деле звали Максима Горького?',a:'Алексей Максимович Пешков',x:'Псевдоним «Горький» он взял в 1892 году, когда напечатал первый рассказ «Макар Чудра».'},
+ {t:'choice',p:'Сколько лет Пушкин работал над «Евгением Онегиным»?',o:['Около года','Около 3 лет','Больше 7 лет','Около 12 лет'],c:2,x:'Пушкин писал роман с 1823 по 1830 год и сам подсчитал: 7 лет, 4 месяца и 17 дней.'},
+ {t:'text',p:'Какой роман начинается словами «Все счастливые семьи похожи друг на друга…»?',a:'«Анна Каренина» Льва Толстого',x:'Одна из самых известных первых фраз в мировой литературе.'},
+ {t:'choice',p:'Сколько раз в книгах Конан Дойла Шерлок Холмс говорит «Элементарно, Ватсон»?',o:['Ни разу','Один раз','Пять раз','Больше двадцати'],c:0,x:'В рассказах этой фразы нет: она появилась в фильмах и пародиях.'},
+ {t:'choice',p:'Кто из этих писателей был врачом по профессии?',o:['Лев Толстой','Антон Чехов','Иван Тургенев','Иван Гончаров'],c:1,x:'Чехов окончил медицинский факультет Московского университета и говорил: «Медицина — моя законная жена, а литература — любовница».'}]},
+body:{n:'Тело человека',i:'🧬',c:'#6cb8ff',q:[
+ {t:'text',p:'Какой орган у человека самый большой?',a:'Кожа',x:'У взрослого её площадь около 2 м², а вес — примерно 3–4 кг. Из внутренних органов самый большой — печень.'},
+ {t:'choice',p:'Где находится самая маленькая кость человека?',o:['В пальце ноги','В ухе','В носу','В запястье'],c:1,x:'Это стремечко в среднем ухе, около 3 мм. Вместе с молоточком и наковальней оно передаёт звук во внутреннее ухо.'},
+ {t:'choice',p:'Сколько примерно костей у новорождённого?',o:['150','206','около 300','около 450'],c:2,x:'У младенца около 300 костей, у взрослого 206: многие со временем срастаются.'},
+ {t:'choice',p:'Сколько примерно раз в сутки сокращается сердце?',o:['10 000','40 000','100 000','1 000 000'],c:2,x:'При пульсе около 70 получается примерно 100 000 ударов в день.'},
+ {t:'choice',p:'Какую долю всей энергии тела потребляет мозг?',o:['около 2%','около 5%','около 20%','около 40%'],c:2,x:'Мозг весит около 2% от массы тела, но расходует примерно пятую часть энергии, даже во сне.'}]},
+mel:{n:'Угадай мелодию',i:'🎼',c:'#b79bff',q:[
+ {t:'mel',p:'Мелодия № 1',m:[['C4',.3],['A4',.3],['A4',.3],['G4',.3],['A4',.3],['F4',.3],['C4',.3],['C4',.3],['C4',.3],['A4',.3],['A4',.3],['Bb4',.3],['G4',.3],['C5',.9],['C5',.3],['D5',.3],['D5',.3],['Bb4',.3],['Bb4',.3],['A4',.3],['G4',.3],['F4',.3],['F4',.3],['A4',.3],['A4',.3],['G4',.3],['A4',.3],['F4',.9]],a:'«В лесу родилась ёлочка»',x:'Стихи Раисы Кудашевой напечатали в 1903 году, музыку в 1905 году сочинил Леонид Бекман для своей дочки.'},
+ {t:'mel',p:'Мелодия № 2',m:[['E4',.25],['E4',.25],['E4',.5],['E4',.25],['E4',.25],['E4',.5],['E4',.25],['G4',.25],['C4',.35],['D4',.15],['E4',.9],['F4',.25],['F4',.25],['F4',.35],['F4',.15],['F4',.25],['E4',.25],['E4',.25],['E4',.12],['E4',.12],['E4',.25],['D4',.25],['D4',.25],['E4',.25],['D4',.5],['G4',.8]],a:'«Jingle Bells»',x:'Песню издали в 1857 году под названием «One Horse Open Sleigh» — про катание на санях. В 1965 году её первой исполнили в космосе.'},
+ {t:'mel',p:'Мелодия № 3',m:[['G4',.22],['G4',.22],['G4',.22],['Eb4',1.1],['r',.35],['F4',.22],['F4',.22],['F4',.22],['D4',1.4]],a:'Бетховен, Симфония № 5',x:'Четыре ноты «та-та-та-там» — самое узнаваемое начало в классической музыке.'},
+ {t:'mel',p:'Мелодия № 4',m:[['E5',.2],['D#5',.2],['E5',.2],['D#5',.2],['E5',.2],['B4',.2],['D5',.2],['C5',.2],['A4',.6],['r',.15],['C4',.2],['E4',.2],['A4',.2],['B4',.6],['r',.15],['E4',.2],['G#4',.2],['B4',.2],['C5',.6]],a:'Бетховен, «К Элизе»',x:'Пьесу нашли только через 40 лет после смерти Бетховена. Кто такая Элиза, спорят до сих пор.'},
+ {t:'mel',p:'Мелодия № 5',m:[['G4',.45],['r',.08],['D4',.22],['G4',.45],['r',.08],['D4',.22],['G4',.2],['D4',.2],['G4',.2],['B4',.2],['D5',.8],['r',.2],['C5',.45],['r',.08],['A4',.22],['C5',.45],['r',.08],['A4',.22],['C5',.2],['A4',.2],['F#4',.2],['A4',.2],['D4',.8]],a:'Моцарт, «Маленькая ночная серенада»',x:'Моцарт написал её в 1787 году, а напечатали её только в 1827-м.'}]}
+};
+const DEFDATA={
+prizes:`Сертификат (вид 1) — 3 шт.
+Сертификат (вид 2) — 3 шт.
+Календарь — 6 шт.
+Свеча — 4 шт.
+Футболка — 2 шт.
+Набор 1
+Набор 2`,
+pred:`Зарплата вырастет так, что кошелёк перестанет закрываться | Шоколадные монеты
+Тебя ждёт много путешествий: на работу и обратно, зато каждый день! | Магнитик с пальмой
+В новом году ты будешь сиять так, что коллеги начнут щуриться | Бальзам для губ с блёстками
+Тебя ждёт горячий роман… с горячим напитком | Пакетик чая или кофе
+В этом году найдутся ключи, второй носок и смысл жизни | Носки
+Тебя будут хвалить так часто, что придётся завести блокнот для комплиментов | Блокнот
+Девиз твоего года: «Спокойствие, только спокойствие» | Игрушка-антистресс
+Сила воли станет железной: ты съешь всего один кусок торта (но это не точно) | Пирожное
+Год принесёт много сладких моментов и пару лишних килограммов. Оно того стоит! | Конфеты
+Тебя ждёт денежный дождь. Начнётся с мелочи | Монетка на удачу в мешочке
+Энергии будет столько, что ты начнёшь заряжать ею всех вокруг | Батарейки
+Все твои желания сбудутся. Начни с маленького и загадай прямо сейчас | Бенгальский огонь
+Тебя ждёт тёплый год во всех смыслах | Тёплые носки
+Удача будет ходить за тобой по пятам. Только не оборачивайся резко, а то спугнёшь | Брелок-подкова
+Летом тебя ждёт море. Ну или хотя бы ванна с пеной | Бомбочка для ванны
+Весь год ты будешь выглядеть на миллион. Долларов! | Сувенирная купюра «миллион»
+У тебя появится новое хобби, и ты не бросишь его до самого марта | Раскраска-антистресс
+Каждый понедельник в 2027 году будет ощущаться как пятница | Пакетик чая с печеньем
+В 2027 году ты научишься выключать ноутбук вовремя и не открывать рабочую почту по выходным | Табличка на дверь «Не беспокоить»
+Звёзды обещают тебе повышение… настроения! | Хлопушка
+Твоя буква «Р» станет такой раскатистой, что тигры позавидуют | Леденец-петушок
+Все дети будут слушаться тебя с первого раза. Свои — хотя бы со второго | Свисток
+Тебя будут встречать с такой радостью, будто ты Дед Мороз с мешком подарков | Шоколадный Дед Мороз
+Тебя ждёт столько объятий, что придётся записываться в очередь | Маленькая мягкая игрушка
+В новом году у тебя наконец появится время для себя. Целых пять минут в день! | Тканевая маска для лица
+Тебя ждёт настоящее чудо: дома все начнут убирать за собой сами | Губка для посуды
+Жизнь будет как мёд: сладкой, тёплой и чуть-чуть липкой | Баночка мёда
+Цветы на твоём подоконнике будут цвести, даже если ты забудешь их полить | Маленький кактус
+Год будет как оливье: всего много, всё вперемешку, и всё равно вкусно | Маленькая баночка горошка
+Жизнь будет как мандарин: яркой, сочной и без косточек | Мандарин
+Год будет как шампанское: искристым, лёгким и немного ударит в голову | Детское шампанское
+Год будет как «Наполеон»: многослойным, сладким и с хрустящими моментами | Вафли
+Счастья будет как мыльных пузырей: лёгкого, переливающегося и очень много | Мыльные пузыри
+Удача будет как кошка: сама придёт, уляжется рядом и замурлычет | Брелок-котик
+Жизнь будет как горячий пирожок: румяной, ароматной и с вкусной начинкой | Пирожок или булочка`,
+facts:`Ест пряники с чесноком — и уверена, что это вкусно | Аня Б.
+Занималась необычным видом спорта и тренировалась у олимпийского чемпиона | Мадина
+Чуть не выпала с моста влюблённых, но чудом спаслась, зацепившись челюстью за ограждение | Полина
+Свои самые первые шаги сделала на Красной площади | Соня К.
+Однажды на корпоративе в другом центре, совершенно трезвая, танцевала с коллегами на барной стойке. Подсадил её туда муж директора центра | Алена
+В пятнадцать лет набила татуировку штурмовика | Марина
+Всю молодость провела на дискотеках, а потом взялась за ум и получила три высших образования | Елена В.
+В студенчестве работала ночами в киоске, где продавалось всё — от прокладок до водки «Распутин». К окошку повадился ходить неприятный тип, и однажды ночью девчонки из общежития его так проучили, что он больше не появлялся | Наташа А.
+Ездила с компанией к маяку на угнанной машине, а потом удирала от ДПС | Ника
+Так любила детский сад, что оставалась там ночевать | Галя Го.
+Целый год каждое утро спала в мешках с мукой и в огромной тестомесилке | Настя
+В школе заняла первое место на конкурсе снежных фигур — среди всей школы | Таня Л.`,
+croc:`Снегурочка
+Салат оливье
+Бой курантов
+Распутать гирлянду
+Селёдка под шубой
+Бенгальский огонь
+Лепить пельмени
+Дед Мороз застрял в трубе
+Подарок под ёлкой
+Обращение президента`,
+pool:`Приз 1
+Приз 2
+Приз 3
+Приз 4
+Приз 5
+Приз 6
+Приз 7
+Приз 8
+Приз 9
+Приз 10
+Приз 11
+Приз 12
+Приз 13
+Приз 14
+Приз 15
+Приз 16
+Приз 17
+Приз 18
+Приз 19
+Приз 20
+Приз 21
+Приз 22`
+};
+
+/* ================= СОСТОЯНИЕ ================= */
+function def(){return{
+ teams:[{n:'Спорт',e:'⚽',c:COLORS[3],p:'Даша\nПолина\nНастя\nЛена П.\nСоня К.'},{n:'Садик',e:'🧸',c:COLORS[0],p:'Мадина\nТаня Л.\nТаня Б.\nТаня С.'},{n:'Молодёжь',e:'⚡',c:COLORS[2],p:'Маруся\nСоня Г.\nМарина\nНика\nАрина'},{n:'Учителя',e:'📚',c:COLORS[1],p:'Галя Г.\nГаля Го.\nАня Б.\nЕлена В.\nНаташа С.\nСвета\nЛариса'},{n:'Администрация',e:'💼',c:COLORS[4],p:'Дима\nНаташа А.\nАня Ч.\nГаля Б.\nАлена'}],
+ places:['','','',''],prog:ORDER.map(id=>({id,on:true,min:BL[id].min})),
+ data:{...DEFDATA},log:[],done:{},aw:{},rd:{},picks:{},part:[],given:{},predUsed:[],predPpl:[],toasted:[],karSel:{},crocI:0,brkEnd:0,brkRung:[],started:false}}
+const KEY='sofia-game-v3';
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.teams)S=def();else{const d=def();for(const k in d)if(S[k]===undefined)S[k]=d[k];}
+S.prog=ORDER.map(id=>({id,on:true,min:BL[id].min}));if(S.brkEnd&&S.brkEnd<Date.now()){S.brkEnd=0;S.brkRung=[]}
+if(S&&!(S.teamsV>=2)){S.teams=def().teams;S.picks={};S.part=[];S.predPpl=[];S.log=[];S.toasted=[];S.aw={};S.given={};S.teamsV=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(S&&!(S.teamsV>=3)){const M={'Спорт':{'Соня':'Соня К.','Лена':'Лена П.'},'Молодёжь':{'Соня':'Соня Г.'},'Учителя':{'Елена':'Елена В.','Галя':'Галя Г.','Наташа':'Наташа С.'},'Администрация':{'Галя':'Галя Б.','Наташа':'Наташа А.'}};(S.teams||[]).forEach(t=>{const m=M[t.n];if(m)t.p=lines(t.p).map(x=>m[x]||x).join('\n')});S.teamsV=3}
+if(S&&!(S.teamsV>=4)){(S.teams||[]).forEach(t=>{let L=lines(t.p);if(t.n==='Администрация')L=L.map(x=>x==='Аня'?'Аня Ч.':x);if(t.n==='Учителя'&&!L.includes('Галя Го.'))L.splice(1,0,'Галя Го.');t.p=L.join('\n')});S.teamsV=4}
+if(S&&S.factsV===2){S.data.facts=DEFDATA.facts;S.factsV=3}
+if(S&&!(S.factsV>=2)){S.data.facts=DEFDATA.facts;S.rd.who=undefined;delete S.rd.who;if(S.data.prizes===undefined)S.data.prizes=DEFDATA.prizes;S.factsV=3;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(S&&S.predV!==3){S.data=S.data||{};S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predV=3}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const score=i=>S.log.reduce((a,l)=>a+(l.t===i?l.p:0),0);
+function add(t,p,lbl){S.log.push({t,p,lbl});save();renderBar()}
+const tName=i=>S.teams[i]?`${S.teams[i].e} ${S.teams[i].n}`:'';
+const bn=id=>BL[id].t==='perf'?'Выступление: '+(S.teams[BL[id].team]?.n||'команда'):BL[id].n;
+const be=id=>BL[id].t==='perf'?(S.teams[BL[id].team]?.e||'🎭'):BL[id].e;
+const pz=id=>'';
+const people=i=>lines(S.teams[i]?.p);
+const allPeople=()=>S.teams.flatMap((t,i)=>people(i).map(n=>({n,i})));
+
+/* случайный человек из команды: сначала те, кто ещё не участвовал */
+function pickFrom(i,n,avoid=[]){const all=people(i),P=all.filter(x=>!avoid.includes(x));if(!P.length)return Array(n).fill('участник');const out=[];
+ while(out.length<n&&out.length<P.length){let fresh=P.filter(x=>!S.part.includes(x)&&!out.includes(x));
+  if(!fresh.length){S.part=S.part.filter(x=>!all.includes(x)||out.includes(x)||avoid.includes(x));fresh=P.filter(x=>!S.part.includes(x)&&!out.includes(x));if(!fresh.length)break}
+  const x=fresh[rnd(fresh.length)];out.push(x);S.part.push(x)}
+ return out}
+
+/* ================= ЗВУК: колокольчики и бубенцы ================= */
+let AC=null,muted=false;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function glock(f,when=0,v=.16,d=1.4,dest){const a=ac();if(!a||muted)return;dest=dest||a.destination;const t=a.currentTime+when;[[1,1],[2.76,.32],[5.4,.12],[8.93,.05]].forEach(([m,g])=>{const o=a.createOscillator(),G=a.createGain();o.type='sine';o.frequency.value=f*m;G.gain.setValueAtTime(0,t);G.gain.linearRampToValueAtTime(v*g,t+.004);G.gain.exponentialRampToValueAtTime(.0001,t+d/m**.5);o.connect(G).connect(dest);o.start(t);o.stop(t+d+.05)})}
+function jingle(when=0,v=.09,n=1){const a=ac();if(!a||muted)return;for(let k=0;k<n;k++){const t=a.currentTime+when+k*.07,len=.09,b=a.createBuffer(1,Math.ceil(a.sampleRate*len),a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*Math.exp(-i/(a.sampleRate*.025));
+ const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=6500+Math.random()*2500;f.Q.value=1.2;g.gain.value=v;s.connect(f).connect(g).connect(a.destination);s.start(t)}}
+const NI={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+const nf=n=>{const m=n.match(/^([A-G][#b]?)(\d)$/);return 440*Math.pow(2,(NI[m[1]]+(+m[2]+1)*12-69)/12)};
+function seq(notes,when=0,v=.16,shake=true){let w=when;notes.forEach(([n,d])=>{if(n!=='r'){glock(nf(n),w,v);if(shake)jingle(w,.05)}w+=d});return w}
+const JB=[['E6',.22],['E6',.22],['E6',.44],['E6',.22],['E6',.22],['E6',.44],['E6',.22],['G6',.22],['C6',.33],['D6',.11],['E6',.7]];
+function tkS(hi){const a=ac();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type='square';o.frequency.value=hi?1500:1050;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.035);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.05)}
+const MUSIC={lib:[{n:'Новый год в Софье',f:'music/novyi-god-v-sofie.mp3'}],brk:[],dance:[]};
+let AUD=null;function stopAud(){if(AUD){try{AUD.onended=null;AUD.pause()}catch(e){}AUD=null}}
+function playerUI(box,list){const tr=list||[];let i=0;const nm=f=>decodeURIComponent(f.replace(/^.*\//,'').replace(/\.mp3$/i,''));
+ box.innerHTML=`<div class="say" id="plN" style="font-size:clamp(20px,3vw,30px)">${tr.length?'🎵 '+esc(nm(tr[0])):'🎵 Музыки пока нет'}</div><div class="ctl"><button class="btn" id="plP">▶ Играть</button><button class="btn ghost" id="plS">⏹ Стоп</button><button class="btn ghost" id="plX">⏭ Следующая</button></div>${tr.length?'':'<p class="hint">Пришлёте архив с песнями — встрою сюда.</p>'}`;
+ const play=()=>{if(!tr.length)return;stopAud();AUD=new Audio(tr[i]);AUD.onended=()=>{i=(i+1)%tr.length;play()};AUD.play().catch(()=>{});const e=$('plN');if(e)e.textContent='🎵 '+nm(tr[i])};
+ $('plP').onclick=play;$('plS').onclick=stopAud;$('plX').onclick=()=>{if(!tr.length)return;i=(i+1)%tr.length;play()}}
+const SFX={
+ tk(i){tkS(i%2)},
+ click(){glock(1568,0,.07,.4)},tick(){glock(2093,0,.05,.2)},
+ open(){jingle(0,.08,4);glock(1047,.05,.12);glock(1568,.18,.12)},
+ drum(){jingle(0,.07,14)},
+ ding(){glock(1319,0,.16);glock(1976,.1,.13);jingle(0,.05,2)},
+ yes(){['C6','E6','G6','C7'].forEach((n,i)=>glock(nf(n),i*.09,.14))},
+ no(){['E5','C5','A4'].forEach((n,i)=>glock(nf(n),i*.18,.1,1))},
+ buzz(){['C5','E5','G5'].forEach(n=>glock(nf(n),0,.12,1.6));jingle(0,.08,6)},
+ spin(i){glock(1200+i*40,0,.05,.18)},
+ fanfare(){seq(JB,0,.15)},
+ chime(){['G6','E6','C6','G5','C6','E6','G6','C7'].forEach((n,i)=>glock(nf(n),i*.08,.09,1))}
+};
+let MB=[];function stopMel(){MB.forEach(b=>{try{b.disconnect()}catch(e){}});MB=[]}
+function applause(sec=6){const a=ac();if(!a||muted)return 0;const bus=a.createGain(),f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;f.Q.value=.6;bus.connect(f);f.connect(a.destination);MB.push(bus);const t0=a.currentTime+.05;bus.gain.setValueAtTime(0,t0);bus.gain.linearRampToValueAtTime(1,t0+1);bus.gain.setValueAtTime(1,t0+sec-1.8);bus.gain.linearRampToValueAtTime(0,t0+sec);
+ const len=.03,buf=a.createBuffer(1,Math.ceil(a.sampleRate*len),a.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*Math.exp(-i/(a.sampleRate*.006));
+ const n=Math.floor(sec*90);for(let k=0;k<n;k++){const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.playbackRate.value=.7+Math.random()*.8;g.gain.value=.05+Math.random()*.12;s.connect(g);g.connect(bus);s.start(t0+Math.random()*sec)}return sec}
+function playMel(m){stopMel();const a=ac();if(!a||muted)return;const bus=a.createGain();bus.connect(a.destination);MB.push(bus);let w=.05;m.forEach(([n,d])=>{if(n!=='r'){glock(nf(n),w,.2,Math.max(.6,d*2),bus)}w+=d})}
+/* диктор */
+let lastSay='';
+function say(t,cb){lastSay=t||lastSay;let fired=false;const fin=()=>{if(fired||!cb)return;fired=true;cb()};try{if(muted||!window.speechSynthesis||!t){if(cb)setTimeout(fin,300);return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(cb){u.onend=fin;u.onerror=fin;setTimeout(fin,t.length*90+4000)}u.lang='ru-RU';const v=speechSynthesis.getVoices().filter(v=>/^ru/i.test(v.lang));if(v.length)u.voice=v.find(x=>/Milena|Милена|Google/i.test(x.name))||v[0];u.rate=.95;speechSynthesis.speak(u)}catch(e){fin()}}
+function hush(){try{speechSynthesis.cancel()}catch(e){}}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+$('sayB').onclick=()=>{if(lastSay)say(lastSay)};
+$('sndB').onclick=()=>{muted=!muted;if(muted){hush();stopMel()}$('sndB').textContent=muted?'🔇':'🔊';if(!muted)SFX.click()};
+
+/* ================= ЗВОНКИ ================= */
+const BELLS=[['Первый звонок','Через 3 минуты продолжаем игру!'],['Второй звонок','Возвращаемся за столы — через минуту начинаем'],['Третий звонок','Занимаем места — игра продолжается! 🎄']];
+let bellUntil=0;
+function ring(n){const [a,b]=BELLS[n-1];$('bellT').textContent=a;$('bellS').textContent=b;$('bell').classList.remove('hide');$('bell').querySelector('.tap').style.visibility='hidden';if(AUD)AUD.volume=.25;const w=seq(JB,0,.17);bellUntil=Date.now()+w*1000+300;setTimeout(()=>{$('bell').querySelector('.tap').style.visibility='visible';say(b.replace('🎄',''),()=>{if(AUD)AUD.volume=1})},w*1000+300)}
+$('bell').onclick=()=>{if(Date.now()<bellUntil)return;$('bell').classList.add('hide')};
+$('bellB').onclick=()=>{SFX.click();modal(`<h2>🔔 Звонок</h2><p class="mut">Новогодняя мелодия и надпись на весь экран</p><div class="ctl" style="flex-direction:column;align-items:stretch">${BELLS.map((b,i)=>`<button class="btn ${i===2?'':'ghost'}" data-b="${i+1}">${b[0]}</button>`).join('')}<button class="btn ghost sm" id="mx">Закрыть</button></div>`);
+ $('mbox').querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{closeM();ring(+x.dataset.b)});$('mx').onclick=closeM};
+
+/* ================= ОКНА ================= */
+function modal(h){$('mbox').innerHTML=h;$('modal').classList.remove('hide')}
+function closeM(){$('modal').classList.add('hide')}
+$('modal').onclick=e=>{if(e.target.id==='modal')closeM()};
+function cel(ti,title,gifts){const t=S.teams[ti];$('cel').style.setProperty('--c',t.c);$('celE').textContent=t.e;$('celT').textContent=title||'Побеждает команда';$('celN').textContent=t.n;
+ $('celP').innerHTML=(gifts||[]).map(g=>`<div>🎁 ${esc(g)}</div>`).join('');$('cel').classList.remove('hide');SFX.fanfare();confetti()}
+$('cel').onclick=()=>$('cel').classList.add('hide');
+
+/* ================= ТАБЛО ================= */
+function renderBar(){const sc=S.teams.map((t,i)=>score(i)),mx=Math.max(...sc);
+ $('barIn').innerHTML=S.teams.map((t,i)=>`<button class="chip ${sc[i]>0&&sc[i]===mx?'lead':''}" data-i="${i}" style="--c:${t.c}"><span class="e">${esc(t.e)}</span><span><div class="nm">${esc(t.n)}</div><div class="pt">${sc[i]}</div></span></button>`).join('');
+ $('barIn').insertAdjacentHTML('beforeend','<span id="brkmini"></span><span id="musmini"></span>');libUI();$('barIn').querySelectorAll('.chip').forEach(c=>c.onclick=()=>adjust(+c.dataset.i));tickBreak()}
+function adjust(i){SFX.click();const t=S.teams[i];const last=[...S.log].reverse().find(l=>l.t===i);
+ modal(`<h2>${esc(t.e)} ${esc(t.n)}</h2><div class="big" style="font-size:56px;color:${t.c}" id="madj">${score(i)}</div><p class="mut">Поправить очки вручную</p>
+ <div class="ctl">${[-10,-5,5,10].map(d=>`<button class="btn ghost sm" data-d="${d}">${d>0?'+':''}${d}</button>`).join('')}</div>
+ ${last?`<div class="ctl" style="margin-top:12px"><button class="btn ghost sm" id="mundo">↩ Отменить: ${last.p>0?'+':''}${last.p} · ${esc(last.lbl)}</button></div>`:''}
+ <div class="ctl" style="margin-top:12px"><button class="btn sm" id="mx">Готово</button></div>`);
+ $('mbox').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{add(i,+b.dataset.d,'Вручную');$('madj').textContent=score(i);SFX.tick()});
+ if(last)$('mundo').onclick=()=>{S.log.splice(S.log.lastIndexOf(last),1);save();renderBar();adjust(i)};$('mx').onclick=closeM}
+
+/* ================= НАВИГАЦИЯ ================= */
+let TIM=[];const every=(f,ms)=>{const id=setInterval(f,ms);TIM.push(id);return id};
+function show(id){stopMel();hush();stopAud();if(typeof introT!=='undefined'){introT.forEach(clearTimeout);introT=[]}$('snow').style.display=(id==='prog'||id==='setup'||id==='host'||id==='mus')?'block':'none';TIM.forEach(clearInterval);TIM=[];
+ ['setup','prog','blk','quiz','rv','host','mus'].forEach(x=>$(x).classList.toggle('hide',x!==id));$('bar').classList.toggle('hide',id==='setup');renderBar();window.scrollTo(0,0)}
+
+/* ================= НАСТРОЙКИ ================= */
+function renderSetup(){
+ $('teamsEd').innerHTML=S.teams.map((t,i)=>`<div class="trow"><button class="sw" data-c="${i}" style="background:${t.c}" aria-label="Цвет"></button><input data-te="${i}" value="${esc(t.e)}" maxlength="4" aria-label="Значок"><input data-tn="${i}" value="${esc(t.n)}" maxlength="20" aria-label="Название"><button class="btn ghost sm" data-rm="${i}" ${S.teams.length<3?'disabled':''}>✕</button></div>`).join('');
+ const T=$('teamsEd');
+ T.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const t=S.teams[+b.dataset.c];t.c=COLORS[(COLORS.indexOf(t.c)+1)%COLORS.length];save();renderSetup()});
+ T.querySelectorAll('[data-te]').forEach(x=>x.oninput=()=>{S.teams[+x.dataset.te].e=x.value;save()});
+ T.querySelectorAll('[data-tn]').forEach(x=>x.oninput=()=>{S.teams[+x.dataset.tn].n=x.value;save();$('pl'+x.dataset.tn).textContent=x.value});
+ T.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.teams.splice(+b.dataset.rm,1);save();renderSetup()});
+ $('addTeam').disabled=S.teams.length>=6;
+ $('pplEd').innerHTML=S.teams.map((t,i)=>`<div><label id="pl${i}" style="color:${t.c}">${esc(t.n)}</label><textarea data-pp="${i}" placeholder="Имя Фамилия"></textarea></div>`).join('');
+ $('pplEd').querySelectorAll('[data-pp]').forEach(x=>{x.value=S.teams[+x.dataset.pp].p||'';x.oninput=()=>{S.teams[+x.dataset.pp].p=x.value;save()}});
+ while(S.places.length<S.teams.length)S.places.push('');
+ $('prizesEd').innerHTML=S.teams.map((t,i)=>`<div class="trow" style="grid-template-columns:52px minmax(0,1fr)"><b style="font-size:24px;text-align:center">${['🥇','🥈','🥉'][i]||i+1}</b><input data-pl="${i}" value="${esc(S.places[i])}" placeholder="Например: торт на стол команды"></div>`).join('');
+ $('prizesEd').querySelectorAll('[data-pl]').forEach(x=>x.oninput=()=>{S.places[+x.dataset.pl]=x.value;save()});
+ document.querySelectorAll('textarea[data-k]').forEach(x=>{x.value=S.data[x.dataset.k];x.oninput=()=>{S.data[x.dataset.k]=x.value;save()}})}
+$('addTeam').onclick=()=>{S.teams.push({n:'Команда '+(S.teams.length+1),e:'⭐',c:COLORS[S.teams.length%COLORS.length],p:''});save();renderSetup()};
+$('goGame').onclick=$('setBack').onclick=()=>{S.started=true;save();SFX.open();goProg()};
+let rstArm=0;$('resetAll').onclick=()=>{if(Date.now()-rstArm>4000){rstArm=Date.now();$('resetAll').textContent='Точно сбросить? Нажмите ещё раз';return}
+ Object.assign(S,{log:[],done:{},aw:{},rd:{},picks:{},part:[],predUsed:[],predPpl:[],predWho:{},toasted:[],karSel:{},crocI:0,brkEnd:0,brkRung:[]});save();$('resetAll').textContent='Готово: всё обнулено';rstArm=0};
+
+/* ================= ПРОГРАММА ================= */
+function goProg(){const on=S.prog.filter(p=>p.on),nx=on.find(p=>!S.done[p.id]);
+ const m=on.reduce((a,p)=>a+p.min,0),dn=on.filter(p=>S.done[p.id]).length;
+ $('progInfo').textContent=`${on.length} номеров · около ${Math.floor(m/60)} ч ${m%60} мин · пройдено ${dn}`;
+ $('plist').innerHTML=on.map((p,k)=>`<button class="it ${S.done[p.id]?'done':''} ${nx&&nx.id===p.id?'next':''}" data-id="${p.id}"><span class="no">${String(k+1).padStart(2,'0')}</span><span class="em">${esc(be(p.id))}</span><span><div class="nm">${esc(bn(p.id))}</div><div class="sub">${p.min} мин</div></span><span class="st">${S.done[p.id]?'✓ готово':nx&&nx.id===p.id?'сейчас →':''}</span></button>`).join('');
+ $('plist').querySelectorAll('.it').forEach(b=>b.onclick=()=>{SFX.click();openBlock(b.dataset.id)});show('prog')}
+$('toSet').onclick=()=>{renderSetup();show('setup')};
+$('toHost').onclick=()=>{renderHost();show('host')};$('hostBack').onclick=()=>goProg();
+$('toMus').onclick=()=>openMusic();$('musBack').onclick=()=>goProg();
+$('hostPrz').oninput=e=>{S.data.prizes=e.target.value;save()};
+function renderHost(){$('hostPrz').value=S.data.prizes||'';const P=lines(S.data.pred).map(pair),W=S.predWho||{};
+ $('hostPred').innerHTML=P.map((p,i)=>{const used=S.predUsed.includes(i);return `<div style="display:grid;grid-template-columns:34px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);${used?'opacity:.55':''}"><b style="color:var(--mut)">${used?'✓':i+1}</b><div><div>${esc(p[0])}</div><div style="color:var(--yel);font-weight:800;margin-top:3px">🎁 ${esc(p[1]||'—')}${used&&W[i]?` <span class="mut" style="font-weight:600">→ ${esc(W[i])}</span>`:''}</div></div></div>`}).join('')}
+let LIB=null,LIBi=-1;
+function libStop(){if(LIB){try{LIB.pause()}catch(e){}LIB=null}LIBi=-1;libUI()}
+function libPlay(i){if(LIBi===i&&LIB){if(LIB.paused)LIB.play().catch(()=>{});else LIB.pause();libUI();return}if(LIB){try{LIB.pause()}catch(e){}}LIBi=i;LIB=new Audio(MUSIC.lib[i].f);LIB.onended=()=>{LIB=null;LIBi=-1;libUI()};LIB.onpause=LIB.onplay=()=>libUI();LIB.play().catch(()=>{});libUI()}
+function libUI(){const m=$('musmini');if(m){m.innerHTML=LIB?`<button class="chip" id="musStopB" style="cursor:pointer">🎵 ${LIB.paused?'⏸':'▶'} ${esc(MUSIC.lib[LIBi].n)} ⏹</button>`:'';if($('musStopB'))$('musStopB').onclick=libStop}
+ const L=$('musList');if(!L)return;L.innerHTML=MUSIC.lib.length?MUSIC.lib.map((t,i)=>`<div class="panel" style="display:flex;align-items:center;gap:12px;margin:10px 0;${i===LIBi?'border-color:var(--gold)':''}"><button class="btn sm" data-ml="${i}">${i===LIBi&&LIB&&!LIB.paused?'⏸':'▶'}</button><div style="flex:1;font-weight:800">${i+1}. ${esc(t.n)}</div>${i===LIBi?'<button class="btn red sm" data-ms="1">⏹</button>':''}</div>`).join(''):'<p class="hint">Песен пока нет.</p>';
+ L.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>libPlay(+b.dataset.ml));L.querySelectorAll('[data-ms]').forEach(b=>b.onclick=libStop)}
+function openMusic(){show('mus');libUI()}
+
+
+/* ================= ЭКРАН НОМЕРА ================= */
+function openBlock(id){const b=BL[id];if(b.t!=='break'&&S.brkEnd){S.brkEnd=0;S.brkRung=[];save();tickBreak()}
+ if(b.t==='quiz'){openQuizV(id);return}
+ if(b.t==='round'){openRound(b.round,id,id);return}
+ const p=pz(id),d=b.t==='perf'?PERF_D:b.d;
+ $('blk').innerHTML=`<div class="bk"><button class="btn ghost sm" id="toProg">← Программа</button></div>
+ <div class="bt"><div class="be">${esc(be(id))}</div><h1>${esc(bn(id))}</h1></div>
+ ${d?`<details class="rules"><summary>Правила для ведущего</summary><p>${esc(d)}</p>${p?`<p class="small">🎁 Приз: ${esc(p)}</p>`:''}</details>`:''}
+ <div id="bb"></div>
+ ${b.t!=='final'?`<div class="bf"><button class="btn ok" id="doneB">${S.done[id]?'✓ Уже пройдено — к программе':'✓ Готово — к программе'}</button></div>`:''}`;
+ $('toProg').onclick=goProg;if($('doneB'))$('doneB').onclick=()=>{S.done[id]=1;if(BL[id].t==='break'){S.brkEnd=0;S.brkRung=[]}save();SFX.yes();goProg()};
+ show('blk');R[b.t](id,$('bb'));const v=b.t==='perf'?`Встречайте! На сцене команда ${S.teams[b.team]?.n||''}!`:b.t==='toast'?`А сейчас — тост! Его произнесёт человек из команды ${S.teams[b.tt%S.teams.length]?.n||''}. Кто же это будет?`:b.v;if(v)setTimeout(()=>say(v),300)}
+
+/* выбор людей от каждой команды */
+function pickUI(el,id,n,opt={}){el.insertAdjacentHTML('beforeend',`<div class="stage"><p class="hint" style="margin-top:0">${n>1?`От каждой команды выходят ${n} человека`:'От каждой команды выходит один человек'}</p><div class="pl" id="pk"></div><div class="ctl"><button class="btn" id="pkGo">🎲 Выбрать участников</button>${opt.onNext?`<button class="btn ok hide" id="pkNext" style="font-size:21px;padding:18px 34px">${opt.next||'Играем →'}</button>`:''}</div></div>`);
+ const draw=(spin)=>{const P=S.picks[id]||{};el.querySelector('#pk').innerHTML=S.teams.map((t,i)=>`<div class="tb" style="--c:${t.c}"><b>${esc(t.e)} ${esc(t.n)}</b><div class="who" id="pw${i}">${P[i]?P[i].map(esc).join('<br>'):'…'}</div>${P[i]&&!spin&&!opt.noRe?`<button class="btn ghost sm" data-r="${i}" style="margin-top:6px">↻ Другой</button>`:''}</div>`).join('');
+  el.querySelectorAll('#pk [data-r]').forEach(b=>b.onclick=()=>{const i=+b.dataset.r,old=S.picks[id][i];S.part=S.part.filter(x=>!old.includes(x));S.picks[id][i]=pickFrom(i,n,old);save();SFX.ding();draw()});
+  $('pkGo').textContent=S.picks[id]?'🎲 Выбрать заново':'🎲 Выбрать участников';if(opt.noRe&&S.picks[id]&&!spin)$('pkGo').classList.add('hide');if(opt.onNext&&$('pkNext'))$('pkNext').classList.toggle('hide',!(S.picks[id]&&!spin))};
+ if(opt.onNext)$('pkNext').onclick=()=>{SFX.open();opt.onNext()};
+ draw();
+ $('pkGo').onclick=()=>{const old=S.picks[id];if(old){Object.values(old).flat().forEach(x=>{S.part=S.part.filter(y=>y!==x)})}
+  const res={};S.teams.forEach((t,i)=>res[i]=pickFrom(i,n));S.picks[id]=res;save();
+  let k=0;const step=()=>{S.teams.forEach((t,i)=>{const e=$('pw'+i);if(!e)return;const P=people(i);e.innerHTML=k<14?(P.length?esc(P[rnd(P.length)]):'…'):res[i].map(esc).join('<br>')});if(k<14){SFX.spin(k);k++;setTimeout(step,50+k*k*1.6)}else{SFX.ding();draw()}};draw(true);step()}}
+
+/* места: тап по командам в порядке финиша */
+function placesUI(el,id,clock){let order=[],times={},t0=0,run=0;
+ el.insertAdjacentHTML('beforeend',`<div class="stage">${clock?`<div class="big" id="clk">0:00.0</div><div class="ctl" style="margin:12px 0"><button class="btn" id="clkGo">▶ Старт</button></div>`:''}
+ <p class="hint">${clock?'Нажимайте на команду в момент, когда она закончила':'Нажимайте на команды по местам: сначала победителя'}</p>
+ <div class="pl" id="pl"></div><div class="ctl"><button class="btn ghost" id="plR">Сбросить</button><button class="btn ok" id="plA">🏁 Начислить очки</button></div><p class="note">${S.aw[id]?'Очки за этот конкурс уже начислялись':''}</p></div>`);
+ const fmt=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')+'.'+Math.floor(ms%1000/100)};
+ const draw=()=>{el.querySelector('#pl').innerHTML=S.teams.map((t,i)=>{const k=order.indexOf(i);return `<button class="tb ${k>=0?'on':''}" data-i="${i}" style="--c:${t.c}"><span class="pb">${k>=0?k+1:''}</span><b>${esc(t.e)} ${esc(t.n)}</b><small>${k>=0?'+'+PLACE[k]+(times[i]?' · '+fmt(times[i]):''):''}</small></button>`}).join('');
+  el.querySelectorAll('#pl .tb').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=order.indexOf(i);if(k>=0){order.splice(k,1);delete times[i]}else{order.push(i);if(run)times[i]=Date.now()-t0}SFX.tick();draw()})};
+ draw();
+ if(clock)$('clkGo').onclick=()=>{if(run){run=0;$('clkGo').textContent='▶ Старт';return}run=1;t0=Date.now();order=[];times={};draw();$('clkGo').textContent='⏸ Стоп';SFX.open();
+  let lastS=0;const iv=every(()=>{if(!run){clearInterval(iv);return}const ms=Date.now()-t0;$('clk').textContent=fmt(ms);const sN=Math.floor(ms/1000);if(sN!==lastS){lastS=sN;SFX.tk(sN)}},100)};
+ $('plR').onclick=()=>{order=[];times={};draw()};
+ $('plA').onclick=()=>{if(!order.length)return;run=0;order.forEach((t,k)=>add(t,PLACE[k],bn(id)));
+  let gifts=[];const w=(S.picks[id]||{})[order[0]]||[],pr=pz(id);if(w.length&&pr)gifts=[`${w.join(' и ')} — ${pr}`];else if(pr)gifts=[pr];else if(w.length)gifts=[w.join(' и ')];
+  S.aw[id]=1;save();cel(order[0],'Побеждает команда',gifts);say('Побеждает команда '+S.teams[order[0]].n+'!');el.querySelector('.note').textContent='Очки начислены ✓'}}
+
+const R={};
+/* — предсказания — */
+const INTRO='Дорогие друзья! Рады приветствовать вас на корпоративе коррекционно-развивающего центра «Софья»! Кажется, к нам уже идут долгожданные гости. Давайте встретим их бурными аплодисментами!';
+let introT=[];
+R.intro=(id,el)=>{introT.forEach(clearTimeout);introT=[];
+ el.innerHTML=`<div class="stage"><div style="font-size:70px">🎙️✨</div><div class="say">${esc(INTRO)}</div>
+ <div class="ctl" style="margin:18px 0"><button class="btn ghost" id="inS">🗣️ Повторить приветствие</button><button class="btn" id="inM">🎵 Музыка</button><button class="btn red sm" id="inX">Стоп</button></div>
+ <p class="hint">Песню выхода включите в разделе «Музыка» — она играет, даже если вы перейдёте к другим номерам.</p></div>`;
+ const run=()=>{hush();stopMel();say(INTRO)};
+ $('inS').onclick=run;$('inM').onclick=()=>openMusic();$('inX').onclick=()=>{hush();stopMel()};
+ introT.push(setTimeout(run,400))};
+R.pred=(id,el)=>{const P=lines(S.data.pred).map(pair);
+ el.innerHTML=`<div class="stage"><div class="pcard" id="pc" style="margin-top:0"><div class="say">Кому достанется первое предсказание?</div></div><div class="ctl" style="margin-top:40px"><button class="btn" id="pGo" style="font-size:21px;padding:18px 34px">✨ Следующее предсказание</button></div><p class="mut" id="pLeft" style="margin-top:16px"></p></div>`;
+ const left=()=>$('pLeft').textContent=`Осталось предсказаний: ${P.length-S.predUsed.filter(i=>i<P.length).length} из ${P.length}`;left();
+ $('pGo').onclick=()=>{if(!P.length)return;let free=P.map((x,i)=>i).filter(i=>!S.predUsed.includes(i));if(!free.length){S.predUsed=[];free=P.map((x,i)=>i)}
+  const k=free[rnd(free.length)];S.predUsed.push(k);S.predWho=S.predWho||{};
+  const all=allPeople();let pf=all.filter(x=>!S.predPpl.includes(x.n));if(!pf.length&&all.length){S.predPpl=[];pf=all}let who=pf.length?pf[rnd(pf.length)]:null;if(who)S.predPpl.push(who.n);else{const ti=rnd(S.teams.length);who={n:'команда «'+S.teams[ti].n+'»',i:ti}}S.predWho[k]=who.n;save();
+  $('pc').animate([{transform:'scale(1)'},{transform:'scale(.96) rotate(-1deg)'},{transform:'scale(1.02) rotate(1deg)'},{transform:'scale(1)'}],{duration:600});SFX.chime();$('pc').innerHTML='';
+  setTimeout(()=>{const c=$('pc');if(!c)return;c.innerHTML=`<div class="forwho" style="font-size:clamp(36px,6vw,68px)">${esc(who.n)}</div><div class="say">${esc(P[k][0])}</div>${P[k][1]?`<div class="mut" style="margin-top:22px;font-size:16px;opacity:.75">🎁 ${esc(P[k][1])}</div>`:''}`;left();say(who.n+'! '+P[k][0])},650)}};
+
+/* — выступление — */
+R.perf=(id,el)=>{const ti=BL[id].team,t=S.teams[ti];if(!t){el.innerHTML='<p class="hint">Такой команды нет — поправьте в настройках.</p>';return}let st=0,ov=false;
+ el.innerHTML=`<div class="stage"><div class="mut" style="font-weight:900">На сцене</div><div class="say" style="color:${t.c};font-size:clamp(34px,6vw,64px)">${esc(t.e)} ${esc(t.n)}</div>
+ <p class="hint">Оценка жюри</p><div class="stars" id="sts">${[1,2,3,4,5].map(n=>`<button data-n="${n}" aria-label="${n}">⭐</button>`).join('')}</div>
+ <div class="tsel"><button id="ova">👏 Овации зала +5</button></div><div class="ctl" style="margin-top:14px"><button class="btn ok" id="pA">Начислить</button></div><p class="note">${S.aw[id]?'Очки уже начислялись':''}</p></div>`;
+ const sts=()=>el.querySelectorAll('#sts button').forEach(b=>b.classList.toggle('on',+b.dataset.n<=st));
+ el.querySelectorAll('#sts button').forEach(b=>b.onclick=()=>{st=+b.dataset.n;sts();SFX.tick()});
+ $('ova').onclick=()=>{ov=!ov;$('ova').classList.toggle('on',ov);SFX.tick()};
+ $('pA').onclick=()=>{if(!st)return;const p=st*10+(ov?5:0);add(ti,p,bn(id));S.aw[id]=1;save();SFX.fanfare();confetti();el.querySelector('.note').textContent=`Начислено +${p} ✓`}};
+
+/* — тост — */
+R.toast=(id,el)=>{const ti=BL[id].tt%S.teams.length,t=S.teams[ti],cur=S.picks[id];
+ el.innerHTML=`<div class="stage"><div style="font-size:80px">🥂</div><div class="mut" style="font-weight:900;font-size:22px">Тост от команды «${esc(t.n)}» произносит</div><div class="say" id="tw" style="color:var(--yel);font-size:clamp(44px,8vw,90px)">${cur?esc(cur.n):'…'}</div>
+ ${cur?'<p class="note">+5 очков команде</p>':'<div class="ctl" style="margin-top:30px"><button class="btn" id="tGo">🎲 Кто говорит тост?</button></div>'}</div>`;
+ if(cur)return;
+ $('tGo').onclick=()=>{const P=people(ti);let f=P.filter(x=>!S.toasted.includes(x));if(!f.length)f=P;const w=f.length?f[rnd(f.length)]:'участник команды';S.toasted.push(w);S.picks[id]={n:w,i:ti};add(ti,5,'Тост');save();$('tGo').remove();
+  let k=0;const step=()=>{const e=$('tw');if(!e)return;if(k<16){e.textContent=P.length?P[rnd(P.length)]:'…';SFX.spin(k);k++;setTimeout(step,50+k*k*1.5)}else{e.textContent=w;e.insertAdjacentHTML('afterend','<p class="note">+5 очков команде</p>');SFX.fanfare();say(w+'! Вам слово!')}};step()}};
+
+/* — гонки — */
+R.tree=(id,el)=>{
+ const s1=()=>{el.innerHTML='';pickUI(el,id,1,{noRe:true,next:'🎀 Играем',onNext:s2})};
+ const s2=()=>{const P=S.picks[id]||{};el.innerHTML=`<div class="stage"><p class="mut" style="margin-top:0;font-weight:800">Наряжаем: ${S.teams.map((t,i)=>esc(t.e)+' '+esc((P[i]||[]).join(', '))).join(' · ')}</p><div style="font-size:90px">🎄</div><div class="ctl" style="margin:10px 0"><button class="btn" id="tT" style="font-size:30px"></button></div><div class="ctl"><button class="btn ok" id="tEnd">Закончить →</button></div></div>`;
+  const go=countdown($('tT'),180,()=>setTimeout(s3,1500));go();$('tEnd').onclick=s3};
+ const s3=()=>{el.innerHTML='<div class="say" style="margin-top:10px">Чья ёлка лучше? Решает зал!</div>';placesUI(el,id,false)};
+ s1()};
+R.race=(id,el)=>{if(BL[id].pick)pickUI(el,id,BL[id].pick);placesUI(el,id,!!BL[id].clock)};
+
+/* — перерыв — */
+R.break=(id,el)=>{el.innerHTML=`<div class="stage"><div style="font-size:70px">💃🚬🕺</div><div class="say">Танцпол открыт!</div><div class="big" id="brkBig" style="color:var(--yel)">—</div>
+ <div class="ctl" style="margin:14px 0">${[5,10,15,20].map(m=>`<button class="btn ghost" data-m="${m}">${m} мин</button>`).join('')}<button class="btn red sm" id="brkStop">Стоп</button></div>
+ <p class="hint">Звонки прозвучат сами: за 3 минуты до конца, за минуту и в конце. Таймер выключится, когда нажмёте «Готово» или откроете следующую игру.</p>
+ <div id="bpl" style="margin:10px 0 22px"></div>
+ <p class="hint" style="margin-bottom:8px">Звонок вручную:</p><div class="ctl">${BELLS.map((b,i)=>`<button class="btn ghost sm" data-bell="${i+1}">🔔 ${esc(b[0])}</button>`).join('')}</div></div>`;
+ el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.brkEnd=Date.now()+(+b.dataset.m)*60000;S.brkRung=[];save();SFX.open();tickBreak()});
+ $('brkStop').onclick=()=>{S.brkEnd=0;S.brkRung=[];save();tickBreak()};
+ playerUI($('bpl'),MUSIC.brk);el.querySelectorAll('[data-bell]').forEach(b=>b.onclick=()=>ring(+b.dataset.bell));tickBreak()};
+function tickBreak(){const m=$('brkmini'),b=$('brkBig');if(!S.brkEnd){if(m)m.textContent='';if(b)b.textContent='—';return}
+ const left=S.brkEnd-Date.now(),s=Math.max(0,Math.ceil(left/1000)),txt=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(m)m.textContent='⏳ '+txt;if(b)b.textContent=txt;
+ const r=S.brkRung;if(left<=180000&&left>60000&&!r.includes(1)){r.push(1);save();ring(1)}else if(left<=60000&&left>0&&!r.includes(2)){r.push(1,2);save();ring(2)}else if(left<=0){S.brkEnd=0;S.brkRung=[];save();ring(3);if(m)m.textContent=''}}
+setInterval(tickBreak,1000);
+
+/* — повтори танец — */
+R.dance=(id,el)=>{const SEC=15,TOT=90;
+ const s1=()=>{el.innerHTML='';pickUI(el,id,1,{noRe:true,next:'💃 Играем',onNext:s2})};
+ const s2=()=>{const P=S.picks[id]||{};let cur=rnd(MOVES.length),used=[cur],run=1,el0=0,last=Date.now(),iv=null;
+  el.innerHTML=`<div class="stage"><p class="mut" style="margin-top:0;font-weight:800">${S.teams.map((t,i)=>esc(t.e)+' '+esc((P[i]||[]).join(', '))).join(' · ')}</p><div style="font-size:clamp(100px,20vw,190px);line-height:1" id="dE"></div><div class="say" id="dN"></div>
+  <div class="big" id="dT" style="color:var(--yel)">1:30</div><div style="height:12px;background:var(--card2);border-radius:9px;overflow:hidden;max-width:600px;margin:12px auto"><i id="dBar" style="display:block;height:100%;width:0;background:var(--yel)"></i></div>
+  <div class="ctl"><button class="btn ghost" id="dGo">⏸ Пауза</button><button class="btn ghost" id="dSk">Следующее задание →</button><button class="btn ok" id="dEnd">Закончить →</button></div></div>`;
+  const sh=()=>{$('dE').textContent=MOVES[cur][0];$('dN').textContent=MOVES[cur][1];$('dE').animate([{transform:'scale(.6)'},{transform:'scale(1)'}],{duration:300})};
+  const nx=()=>{let f=MOVES.map((m,i)=>i).filter(i=>!used.includes(i));if(!f.length){used=[];f=MOVES.map((m,i)=>i)}cur=f[rnd(f.length)];used.push(cur);sh();SFX.ding()};
+  const fin=(byTime)=>{clearInterval(iv);stopAud();if(byTime){SFX.buzz();setTimeout(()=>say('Время вышло!'),600)}setTimeout(s3,byTime?2200:200)};
+  sh();if(MUSIC.dance.length){stopAud();AUD=new Audio(MUSIC.dance[rnd(MUSIC.dance.length)]);AUD.loop=true;AUD.play().catch(()=>{})}
+  let lastTask=0;iv=every(()=>{const now=Date.now();if(run)el0+=now-last;last=now;const t=el0/1000,left=Math.max(0,Math.ceil(TOT-t));const e=$('dT');if(!e){clearInterval(iv);return}e.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('dBar').style.width=Math.min(100,(t%SEC)/SEC*100)+'%';const tk=Math.floor(t/SEC);if(tk>lastTask){lastTask=tk;if(t<TOT)nx()}if(t>=TOT)fin(true)},100);
+  $('dGo').onclick=()=>{run=!run;$('dGo').textContent=run?'⏸ Пауза':'▶ Продолжить';if(AUD){run?AUD.play().catch(()=>{}):AUD.pause()}};
+  $('dSk').onclick=nx;$('dEnd').onclick=()=>fin(false)};
+ const s3=()=>{el.innerHTML='<div class="say" style="margin-top:10px">Кто победил? Решает зал!</div>';placesUI(el,id,false)};
+ s1()};
+
+/* — крокодил — */
+R.croc=(id,el)=>{const W=lines(S.data.croc);
+ const s1=()=>{el.innerHTML='';pickUI(el,id,1,{noRe:true,next:'🐊 Играем',onNext:()=>turn(0)})};
+ const turn=k=>{if(k>=S.teams.length){el.innerHTML='<div class="stage"><div style="font-size:70px">🐊</div><div class="say">Крокодил окончен!</div><p class="hint">Нажмите «Готово — к программе».</p></div>';SFX.fanfare();return}
+  const t=S.teams[k],who=((S.picks[id]||{})[k]||['участник']).join(', ');
+  el.innerHTML=`<div class="stage" style="--c:${t.c}"><span class="step">Показывает ${k+1} из ${S.teams.length}</span><div class="forwho" style="font-size:clamp(34px,6vw,64px);margin-top:14px">${esc(who)}</div><div class="say">${esc(t.e)} ${esc(t.n)}</div>
+  <div class="ctl" style="margin:16px 0"><button class="btn ghost" id="cW">👁 Слово для ведущего</button><button class="btn" id="cT"></button></div><p class="hint">Кто угадал? Можно отметить несколько команд.</p><div id="cG"></div></div>`;
+  $('cW').onclick=()=>{const w=W.length?W[S.crocI%W.length]:'(добавьте слова в настройках)';S.crocI++;save();modal(`<h2>Слово</h2><div class="say">${esc(w)}</div><div class="ctl"><button class="btn" onclick="document.getElementById('modal').classList.add('hide')">Закрыть</button></div>`)};
+  countdown($('cT'),60);guessUI($('cG'),20,'Крокодил',()=>setTimeout(()=>turn(k+1),400));if(say)say(who+'! Ваша очередь показывать!')};
+ s1()};
+function guessUI(box,pts,lbl,after){let sel=new Set();
+ box.innerHTML=`<div class="tsel">${S.teams.map((t,i)=>`<button data-i="${i}">${esc(t.e)} ${esc(t.n)}</button>`).join('')}</div><div class="ctl"><button class="btn ok" id="gA">Никто не угадал</button></div>`;
+ box.querySelectorAll('.tsel button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('on');SFX.tick();$('gA').textContent=sel.size?`Начислить +${pts}`:'Никто не угадал'});
+ $('gA').onclick=()=>{sel.forEach(i=>add(i,pts,lbl));sel.size?SFX.yes():SFX.no();after&&after()}}
+function countdown(btn,secs,onEnd){let left=0,iv=null;const f=l=>Math.floor(l/60)+':'+String(l%60).padStart(2,'0');const lab=()=>btn.innerHTML=`⏱ <span class="timer ${left&&left<=5?'low':''}">${f(left||secs)}</span>`;lab();
+ const start=()=>{if(iv){clearInterval(iv);iv=null;left=0;lab();return}left=secs;lab();iv=every(()=>{if(!document.body.contains(btn)){clearInterval(iv);return}left--;lab();if(left>0){SFX.tk(left)}else{clearInterval(iv);iv=null;SFX.buzz();left=0;lab();setTimeout(()=>{say('Время вышло!');onEnd&&onEnd()},700)}},1000)};btn.onclick=start;return start}
+
+/* — награждение: пьедестал — */
+R.final=(id,el)=>{const rank=S.teams.map((t,i)=>({i,s:score(i)})).sort((a,b)=>b.s-a.s),N=rank.length;let shown=0;
+ el.innerHTML=`<style>.pod{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,2vw,20px);margin:20px auto 0;max-width:900px;min-height:440px}
+ .pc{flex:1;max-width:260px;display:flex;flex-direction:column;align-items:center;text-align:center}
+ .pc .who{opacity:0;transform:translateY(20px);transition:all .6s cubic-bezier(.2,1.4,.4,1)}
+ .pc.on .who{opacity:1;transform:none}
+ .pc .em{font-size:clamp(46px,7vw,72px);line-height:1}.pc .tn{font-weight:900;font-size:clamp(20px,3vw,30px)}.pc .sc{font-weight:900;font-size:clamp(26px,4vw,40px)}.pc .pr{color:var(--mut);font-size:15px;min-height:22px}
+ .pc .bar{width:100%;border-radius:18px 18px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:12px;font-weight:900;font-size:clamp(34px,5vw,56px);color:#0c1a33;margin-top:10px;transform-origin:bottom;transform:scaleY(.06);transition:transform 1s cubic-bezier(.2,1.2,.4,1)}
+ .pc.on .bar{transform:none}
+ .rest{max-width:560px;margin:18px auto 0;display:grid;gap:8px}.rest div{display:flex;justify-content:space-between;background:var(--card);border-radius:14px;padding:12px 16px;font-weight:900;font-size:20px;opacity:.15;transition:opacity .5s}.rest div.on{opacity:1}</style>
+ <div class="stage"><div class="say" id="fS">Подводим итоги вечера!</div><div class="ctl" style="margin-top:18px"><button class="btn" id="fGo" style="font-size:21px">🥁 Объявить ${N} место</button><button class="btn ghost sm" id="fAll">Показать всё сразу</button></div>
+ <div class="pod">${[1,0,2].map(k=>{const r=rank[k];if(!r)return'';const t=S.teams[r.i];return `<div class="pc" id="pc${k}"><div class="who"><div class="em">${esc(t.e)}</div><div class="tn" style="color:${t.c}">${esc(t.n)}</div><div class="sc">${r.s}</div><div class="pr">${S.places[k]?'🎁 '+esc(S.places[k]):''}</div></div><div class="bar" style="height:${[260,190,140][k]}px;background:${['#ffc928','#d8e1ee','#e59a5b'][k]}">${k+1}</div></div>`}).join('')}</div>
+ <div class="rest">${rank.slice(3).map((r,j)=>`<div id="pc${j+3}"><span>${j+4}. ${esc(tName(r.i))}${S.places[j+3]?' · 🎁 '+esc(S.places[j+3]):''}</span><span>${r.s}</span></div>`).join('')}</div></div>
+ <div class="stage hide" id="table"></div>`;
+ const reveal=k=>{const e=$('pc'+k);if(e)e.classList.add('on')};
+ const finish=()=>{$('fGo').classList.add('hide');$('fAll').classList.add('hide');$('fS').textContent='Поздравляем! 🎉';SFX.fanfare();confetti();setTimeout(confetti,1300);say('Поздравляем команду '+S.teams[rank[0].i].n+'! Ура!');return;
+  const P=lines(S.data.pool),free=P.filter((x,i)=>S.given[i]==null);
+  $('table').classList.remove('hide');$('table').innerHTML=`<h2 style="margin:0 0 6px">🎁 Призовой стол</h2><p class="hint">Подарки разбирают по очереди: сначала ${rank.map(r=>esc(tName(r.i))).join(', потом ')}.</p>
+   ${free.length?`<div class="pl" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${free.map(x=>`<div class="tb" style="--c:var(--yel);min-height:70px"><b style="font-size:18px">${esc(x)}</b></div>`).join('')}</div>`:'<p class="hint">Все подарки уже вручены.</p>'}`};
+ $('fGo').onclick=()=>{if(shown>=N)return;shown++;const k=N-shown;SFX.drum();$('fGo').disabled=true;
+  setTimeout(()=>{reveal(k);if(k===0){finish()}else{SFX.ding();say(`${k+1} место — команда ${S.teams[rank[k].i].n}!`);$('fGo').disabled=false;$('fGo').textContent=`🥁 Объявить ${k} место`}},1100)};
+ $('fAll').onclick=()=>{for(let k=0;k<N;k++)reveal(k);shown=N;finish()}};
+
+/* ================= КВИЗ ================= */
+let qzBlock=null;
+function openQuiz(id){qzBlock=id;$('qzT').textContent=BL[id].n;$('qzR').textContent=BL[id].d;
+ $('rgrid').innerHTML=BL[id].rounds.map(rid=>{const m=ROUNDS[rid],st=S.rd[rid];return `<button class="rtile ${st&&st.done?'done':''}" data-r="${rid}" style="--c:${m.c}"><span class="ri">${m.i}</span><span class="rn">${esc(m.n)}</span><span class="rs">${st&&st.done?'✓ сыграно':m.q.length+' вопросов'}</span></button>`}).join('');
+ $('rgrid').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{SFX.open();openRound(b.dataset.r,'quiz',id)});show('quiz')}
+function openQuizV(id){openQuiz(id);setTimeout(()=>say(BL[id].v),300)}
+$('qzBack').onclick=goProg;$('qzDone').onclick=()=>{S.done[qzBlock]=1;save();SFX.yes();goProg()};
+
+/* раунд на листочках: вопросы → ответы → подсчёт */
+const rmeta=rid=>rid==='who'?{n:'Угадай, о ком речь',i:'🕵️',c:'#ffb347'}:ROUNDS[rid];
+const ritems=rid=>rid==='who'?lines(S.data.facts).map(l=>{const [f,n]=pair(l);return{t:'text',p:f,a:n||'?'}}):ROUNDS[rid].q;
+let RV={rid:null,from:null,blk:null},rTimer=null;
+function openRound(rid,from,blk){RV={rid,from,blk};if(!S.rd[rid])S.rd[rid]={ph:'q',i:0};RV.intro=from!=='quiz'&&!S.rd[rid].started;save();show('rv');drawRound(true)}
+function drawRound(first){clearInterval(rTimer);rTimer=null;stopMel();const {rid,from,blk}=RV,m=rmeta(rid),Q=ritems(rid),st=S.rd[rid],N=Q.length;$('rv').style.setProperty('--c',m.c);
+ const rules=BL[blk]?.d||'';const head=`<div class="bk"><button class="btn ghost sm" id="rBack">← ${from==='quiz'?'К раундам':'Программа'}</button></div><div class="bt" style="margin-bottom:0"><h1 style="font-size:clamp(24px,3.6vw,36px)">${m.i} ${esc(m.n)}</h1></div>${rules?`<details class="rules"><summary>Правила для ведущего</summary><p>${esc(rules)}</p></details>`:''}`;
+ let body='',foot='';
+ if(RV.intro){const tx=BL[blk]?.v||'';$('rv').innerHTML=`${head}<div class="rq"><div class="rbody"><div class="say">${esc(tx)}</div></div><div class="rfoot"><div class="ctl"><button class="btn" id="rStart" style="font-size:21px;padding:18px 34px">▶ Начинаем</button></div></div></div>`;$('rBack').onclick=()=>goProg();$('rStart').onclick=()=>{RV.intro=false;S.rd[rid].started=1;save();SFX.click();drawRound(true)};setTimeout(()=>say(tx),300);return}
+ if(!N){body='<p class="hint">Нет вопросов — добавьте в настройках.</p>'}
+ else if(st.ph==='q'){const q=Q[st.i];
+  body=`<span class="step">Вопрос ${st.i+1} из ${N}</span><div class="say">${esc(q.p)}</div>${q.t==='emoji'?`<div class="emoji">${q.e}</div>`:''}${q.t==='choice'?`<div class="opts">${q.o.map((o,i)=>`<div class="opt"><span class="k">${'АБВГ'[i]}</span>${esc(o)}</div>`).join('')}</div>`:''}${q.t==='mel'?`<button class="btn ghost" id="play" style="font-size:24px;padding:20px 34px">▶ Слушать</button>`:''}`;
+  foot=`<div class="ctl"><button class="btn ghost sm" id="rP" ${st.i?'':'disabled'}>←</button><button class="btn ghost" id="tbtn">⏱ <span class="timer" id="tval">1:00</span></button>${st.i<N-1?`<button class="btn" id="rN">Следующий вопрос →</button>`:`<button class="btn" id="rA">📝 Сдаём листочки → ответы</button>`}</div>`}
+ else if(st.ph==='a'){const q=Q[st.i],a=q.t==='choice'?q.o[q.c]:q.a;
+  body=`<span class="step">Ответ ${st.i+1} из ${N}</span><div class="mut" style="font-size:clamp(18px,2.4vw,24px);font-weight:800;max-width:900px">${esc(q.p)}</div>${q.t==='emoji'?`<div class="emoji" style="font-size:clamp(44px,8vw,80px)">${q.e}</div>`:''}${q.t==='mel'?`<button class="btn ghost sm" id="play">▶ Ещё раз</button>`:''}<div class="ans"><div class="a">${esc(a)}</div>${q.x?`<div class="x">${esc(q.x)}</div>`:''}</div>`;
+  foot=`<div class="ctl"><button class="btn ghost sm" id="rP" ${st.i?'':'disabled'}>←</button>${st.i<N-1?`<button class="btn" id="rN">Следующий ответ →</button>`:`<button class="btn" id="rS">🧮 Подсчитать очки</button>`}</div>`}
+ else{st.cnt=st.cnt||S.teams.map(()=>0);
+  body=`<span class="step">Сколько верных ответов у каждой команды?</span>${S.teams.map((t,i)=>`<div class="cnt" style="--c:${t.c}"><div><b>${esc(t.e)} ${esc(t.n)}</b><small>+${(st.cnt[i]||0)*10} очков</small></div><div class="sp"><button data-m="${i}" aria-label="Меньше">−</button><span>${st.cnt[i]||0}</span><button data-p="${i}" aria-label="Больше">+</button></div></div>`).join('')}`;
+  foot=`<div class="ctl"><button class="btn ghost sm" id="rBackA">← К ответам</button><button class="btn ok" id="rAw" ${st.done?'disabled':''}>${st.done?'✓ Очки начислены':'Начислить очки'}</button></div>`}
+ $('rv').innerHTML=`${head}<div class="rq"><div class="rbody">${body}</div><div class="rfoot">${foot}</div></div>${from!=='quiz'?'<div class="bf"><button class="btn ok" id="rDone">✓ Готово — к программе</button></div>':''}`;
+ const go=(ph,i)=>{st.ph=ph;st.i=i;save();SFX.click();drawRound()};
+ $('rBack').onclick=()=>{clearInterval(rTimer);from==='quiz'?openQuiz(qzBlock):goProg()};
+ if($('rDone'))$('rDone').onclick=()=>{S.done[from]=1;save();SFX.yes();goProg()};
+ if(!N)return;
+ const q=Q[st.i];if($('play'))$('play').onclick=()=>playMel(q.m);
+ const pre=first?(from==='quiz'?`Раунд «${m.n}». `:''):'';
+ if(st.ph==='q'&&q.t!=='mel'){const qi=st.i,txt=q.p+(q.t==='choice'?' Варианты: '+q.o.join('; ')+'.':''),go2=()=>{if(!(RV.rid===rid&&!$('rv').classList.contains('hide')&&S.rd[rid].ph==='q'&&S.rd[rid].i===qi))return;SFX.ding();setTimeout(()=>{if(RV.rid===rid&&!$('rv').classList.contains('hide')&&S.rd[rid].ph==='q'&&S.rd[rid].i===qi)say(txt,()=>{if(RV.rid===rid&&!$('rv').classList.contains('hide')&&S.rd[rid].ph==='q'&&S.rd[rid].i===qi)startT()})},900)};if(pre)say(pre,go2);else go2()}
+ if(st.ph==='q'&&q.t==='mel'&&first)say(pre);
+ if(st.ph==='a')say('Правильный ответ: '+(q.t==='choice'?q.o[q.c]:q.a));
+ if($('rP'))$('rP').onclick=()=>go(st.ph,st.i-1);
+ if($('rN'))$('rN').onclick=()=>go(st.ph,st.i+1);
+ if($('rA'))$('rA').onclick=()=>{SFX.drum();go('a',0)};
+ if($('rS'))$('rS').onclick=()=>go('s',0);
+ if($('rBackA'))$('rBackA').onclick=()=>go('a',N-1);
+ const TS=60,tf=l=>Math.floor(l/60)+':'+String(l%60).padStart(2,'0');
+ const startT=()=>{const e0=$('tval');if(!e0||rTimer)return;let l=TS;e0.textContent=tf(l);rTimer=setInterval(()=>{l--;const e=$('tval');if(!e){clearInterval(rTimer);rTimer=null;return}e.textContent=tf(l);if(l<=5)e.classList.add('low');if(l>0){SFX.tk(l)}else{clearInterval(rTimer);rTimer=null;SFX.buzz();setTimeout(()=>say('Время вышло!'),700)}},1000)};
+ if($('tbtn'))$('tbtn').onclick=()=>{if(rTimer){clearInterval(rTimer);rTimer=null;$('tval').textContent=tf(TS);$('tval').classList.remove('low');return}startT()};
+ $('rv').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=+b.dataset.m;st.cnt[i]=Math.max(0,(st.cnt[i]||0)-1);save();SFX.tick();drawRound()});
+ $('rv').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;st.cnt[i]=Math.min(N,(st.cnt[i]||0)+1);save();SFX.tick();drawRound()});
+ if($('rAw')&&!st.done)$('rAw').onclick=()=>{st.cnt.forEach((c,i)=>{if(c)add(i,c*10,m.n)});st.done=true;save();const mx=Math.max(...st.cnt);const w=st.cnt.indexOf(mx);
+  if(mx>0&&st.cnt.filter(c=>c===mx).length===1)cel(w,'Раунд «'+m.n+'» выигрывает команда');else{SFX.yes();confetti()}drawRound()}}
+
+/* ================= КОНФЕТТИ И СНЕГ ================= */
+function confetti(){const c=$('cf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cs=['#fa8708','#ffc928','#95c066','#6cb8ff','#ff7a85','#ffffff'];
+ const P=Array.from({length:170},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,r:4+Math.random()*7,vx:-1.5+Math.random()*3,vy:2+Math.random()*3,a:Math.random()*6,va:-.2+Math.random()*.4,c:cs[rnd(cs.length)]}));
+ let f=0;(function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<260)requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})()}
+(()=>{const c=$('snow'),x=c.getContext('2d');let W,H,F=[];const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight;F=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,s:.3+Math.random()*1.1,d:Math.random()*6}))};rs();addEventListener('resize',rs);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ (function f(){if(c.style.display!=='none'){x.clearRect(0,0,W,H);x.fillStyle='#fff';F.forEach(p=>{p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.globalAlpha=.35+p.r/6;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()})}requestAnimationFrame(f)})()})();
+
+/* ================= СТАРТ ================= */
+if(S.started)goProg();else{renderSetup();show('setup')}
+}
+</script>
+</body>
+</html>
