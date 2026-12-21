@@ -126,6 +126,8 @@ details.spoil summary{cursor:pointer;font-weight:900;font-size:19px;padding:6px 
   <div class="ctl" style="justify-content:flex-start"><button class="btn ghost sm" id="musBack">← К программе</button></div>
   <h1 style="margin:10px 0">🎵 Музыка</h1>
   <p class="mut">Музыка продолжает играть, когда вы переходите к другим номерам. Остановить — кнопкой ⏹ здесь или в верхней строке.</p>
+  <div class="panel" style="margin:14px 0"><button class="btn" id="musAdd">📂 Загрузить песни</button><input type="file" id="musF" accept="audio/*,.mp3" multiple class="hide">
+    <p class="hint" id="musSt" style="margin-bottom:0">Распакуйте архив, нажмите кнопку и выделите все песни сразу. Они сохранятся в этом браузере, интернет для них не нужен. Делать это нужно на том компьютере, с которого пойдёт игра.</p></div>
   <div id="musList"></div>
 </section>
 <section id="prog" class="wrap hide">
@@ -479,12 +481,73 @@ const nf=n=>{const m=n.match(/^([A-G][#b]?)(\d)$/);return 440*Math.pow(2,(NI[m[1
 function seq(notes,when=0,v=.16,shake=true){let w=when;notes.forEach(([n,d])=>{if(n!=='r'){glock(nf(n),w,v);if(shake)jingle(w,.05)}w+=d});return w}
 const JB=[['E6',.22],['E6',.22],['E6',.44],['E6',.22],['E6',.22],['E6',.44],['E6',.22],['G6',.22],['C6',.33],['D6',.11],['E6',.7]];
 function tkS(hi){const a=ac();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type='square';o.frequency.value=hi?1500:1050;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.035);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.05)}
-const MUSIC={lib:[{n:'Новый год в Софье',f:'music/novyi-god-v-sofie.mp3'}],brk:[],dance:[]};
+/* песни пользователя: ключ — имя файла без номера и знаков; [название, место в танцполе (0 — нет), «Повтори танец», громкость] */
+const TRK={"imaelangelbadtimes":["Imael Angel — Bad Times",0,0,1],
+ "enzroтынебойсяночиведьярядом":["ENZRO — Ты не бойся ночи",18,0,0.57],
+ "sabimiaboykaбазовыйминимум":["Sabi, MIA BOYKA — Базовый минимум",7,0,0.72],
+ "ничетаксобачка":["ничетак — Собачка",22,0,0.68],
+ "подлаяеврейскаямузыка":["Еврейская танцевальная",0,1,1],
+ "новогодняяиграмыпойдёмсейчаснале":["Игра «Мы пойдём сейчас налево»",0,0,0.97],
+ "djsmashfeatfastfoodволнаdjantoineyokoremix":["DJ Smash — Волна",5,0,0.71],
+ "веркасердючкавсебудетхорошо":["Верка Сердючка — Всё будет хорошо",1,0,0.71],
+ "losdelriomacarenabaysideboysremix":["Los del Rio — Macarena",4,1,1],
+ "вахбетабедовводкапиво":["Вахбет Абедов — Водка-пиво",26,0,0.49],
+ "jakartaonedesiremondotekeditmix":["Jakarta — One Desire",11,0,0.79],
+ "lucenzofeatdonomardanzakuduro":["Lucenzo, Don Omar — Danza Kuduro",2,0,0.61],
+ "iowaулыбайся":["IOWA — Улыбайся",6,0,0.61],
+ "iowaмаршрутка":["IOWA — Маршрутка",21,0,0.78],
+ "questpistolsshowсанталючия2014":["Quest Pistols Show — Санта Лючия",10,0,0.71],
+ "стасмихайловвседлятебя":["Стас Михайлов — Всё для тебя",15,0,0.78],
+ "5stafamilyзачем":["5sta Family — Зачем",13,0,0.65],
+ "2сокубачепервыйуровеньсложности":["Соку-бачи — первый уровень",0,0,1],
+ "unknowniliketomoveit":["I Like To Move It",9,1,0.66],
+ "григорийлепсрюмкаводкинастоле":["Григорий Лепс — Рюмка водки на столе",27,0,0.76],
+ "ольгабузоватанцуйподбузову":["Ольга Бузова — Танцуй под Бузову",14,0,0.79],
+ "шуратыневерьслезам":["Шура — Ты не верь слезам",8,0,0.85],
+ "группаградусынаучитьсябынепариться":["Градусы — Научиться бы не париться",16,0,0.73],
+ "anikvтамгдехорошо":["ANIKV — Там, где хорошо",25,0,0.9],
+ "скриптонитрайдаbabymama":["Скриптонит, Райда — Baby mama",28,0,0.89],
+ "корольишуткуклаколдуна":["Король и Шут — Кукла колдуна",20,0,0.75],
+ "instasamkaзаденьгидаprodrealmoneyken":["INSTASAMKA — За деньги да",19,0,0.61],
+ "грузинскаянароднаялезгинка":["Лезгинка",0,1,0.81],
+ "мураттхагалеговкалым":["Мурат Тхагалегов — Калым",17,0,0.52],
+ "катялельмоймармеладный":["Катя Лель — Мой мармеладный",3,0,0.62],
+ "наталиобожекакоймужчина":["Натали — О боже, какой мужчина!",12,0,0.74],
+ "cdmtwerkingprojectharlemshake":["Harlem Shake",0,1,0.76],
+ "тимабелорусскихвитаминкаalexeishkurkoremix":["Тима Белорусских — Витаминка",23,0,0.71],
+ "whizzkidsdigidigiммммммэтопесняизлагеря":["Whizzkids — Digi Digi",24,0,0.9],
+ "андрейгубинночь":["Андрей Губин — Ночь",30,0,0.83],
+ "beegeesstayinaliveserbanmix":["Bee Gees — Stayin’ Alive",29,0,0.69],
+ "franksinatraletitsnowletitsnow":["Фрэнк Синатра — Let It Snow",0,0,1],
+ "дилижансновогодняя":["Дилижанс — Новогодняя",31,0,0.79],
+ "маринадевятовакабынебылозимы":["Марина Девятова — Кабы не было зимы",0,0,0.78],
+ "alexferraribarabaraberebereriodejaneiroremix":["Alex Ferrari — Bara Bara Bere Bere",32,0,0.82]};
+const OWN={n:'Новый год в Софье',f:'music/novyi-god-v-sofie.mp3',v:1,k:''};
+const MUSIC={lib:[OWN],brk:[],dance:[]};let USR=[];
+const tkey=f=>f.normalize('NFC').toLowerCase().replace(/\.[a-z0-9]{2,4}$/,'').replace(/\[audiovk\.com\]/g,'').replace(/^\s*\d+\s*-\s*/,'').replace(/\s\(\d+\)\s*$/,'').replace(/[^\p{L}\p{N}]/gu,'');
+const tname=f=>f.normalize('NFC').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/\[audiovk\.com\]/ig,'').replace(/^\s*\d+\s*-\s*/,'').trim();
+let MDBp=null;function mdb(){return MDBp||(MDBp=new Promise((ok,no)=>{const r=indexedDB.open('sofia-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+const mdo=(m,f)=>mdb().then(d=>new Promise((ok,no)=>{const t=d.transaction('t',m),q=f(t.objectStore('t'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
+function musAdd(k,name,blob){const o=USR.find(t=>t.k===k);if(o){URL.revokeObjectURL(o.f);USR=USR.filter(t=>t!==o)}const m=TRK[k];USR.push({k,n:m?m[0]:tname(name),f:URL.createObjectURL(blob),v:m?m[3]:.7,o:m?m[1]:500,b0:m?!!m[1]:true,d0:m?!!m[2]:false})}
+function musBuild(){S.mus=S.mus||{};const cur=LIBi>=0?MUSIC.lib[LIBi]?.k:null;USR.sort((a,b)=>(a.o||999)-(b.o||999)||a.n.localeCompare(b.n,'ru'));
+ USR.forEach(t=>{const u=S.mus[t.k]||{};t.b=u.b??t.b0;t.d=u.d??t.d0});MUSIC.lib=[OWN,...USR];MUSIC.brk=USR.filter(t=>t.b);MUSIC.dance=USR.filter(t=>t.d);if(cur!==null)LIBi=MUSIC.lib.findIndex(t=>t.k===cur)}
+async function musInit(){try{const [K,V]=[await mdo('readonly',s=>s.getAllKeys()),await mdo('readonly',s=>s.getAll())];K.forEach((k,i)=>musAdd(k,V[i].name,V[i].blob));musBuild();libUI();const b=$('bpl');if(b&&!AUD)playerUI(b,MUSIC.brk)}catch(e){}}
+async function musLoad(files){const A=[...files].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(f.name)),st=$('musSt');if(!A.length){st.textContent='Здесь нет песен. Распакуйте архив и выберите сами файлы mp3.';return}
+ let bad=0;try{navigator.storage?.persist?.()}catch(e){}
+ for(let i=0;i<A.length;i++){st.textContent=`Загружаю ${i+1} из ${A.length}…`;const k=tkey(A[i].name)||'f'+A[i].size;
+  if(LIB&&MUSIC.lib[LIBi]?.k===k)libStop();
+  try{await mdo('readwrite',s=>s.put({name:A[i].name,blob:A[i]},k))}catch(e){bad++}
+  musAdd(k,A[i].name,A[i])}
+ musBuild();libUI();st.textContent=bad?`Песни добавлены, но ${bad} не сохранились в браузере: после закрытия страницы их нужно будет выбрать снова.`:`Готово! Песен загружено: ${A.length}. Они сохранены в этом браузере.`}
+async function musDel(k){if(LIB&&MUSIC.lib[LIBi]?.k===k)libStop();const o=USR.find(t=>t.k===k);if(!o)return;URL.revokeObjectURL(o.f);USR=USR.filter(t=>t!==o);musBuild();libUI();try{await mdo('readwrite',s=>s.delete(k))}catch(e){}}
+function mkAud(t){const a=new Audio(t.f);a.v0=t.v;a.volume=t.v;return a}
+const duck=on=>[AUD,LIB].forEach(a=>{if(a)a.volume=a.v0*(on?.25:1)});
 let AUD=null;function stopAud(){if(AUD){try{AUD.onended=null;AUD.pause()}catch(e){}AUD=null}}
-function playerUI(box,list){const tr=list||[];let i=0;const nm=f=>decodeURIComponent(f.replace(/^.*\//,'').replace(/\.mp3$/i,''));
- box.innerHTML=`<div class="say" id="plN" style="font-size:clamp(20px,3vw,30px)">${tr.length?'🎵 '+esc(nm(tr[0])):'🎵 Музыки пока нет'}</div><div class="ctl"><button class="btn" id="plP">▶ Играть</button><button class="btn ghost" id="plS">⏹ Стоп</button><button class="btn ghost" id="plX">⏭ Следующая</button></div>${tr.length?'':'<p class="hint">Пришлёте архив с песнями — встрою сюда.</p>'}`;
- const play=()=>{if(!tr.length)return;stopAud();AUD=new Audio(tr[i]);AUD.onended=()=>{i=(i+1)%tr.length;play()};AUD.play().catch(()=>{});const e=$('plN');if(e)e.textContent='🎵 '+nm(tr[i])};
- $('plP').onclick=play;$('plS').onclick=stopAud;$('plX').onclick=()=>{if(!tr.length)return;i=(i+1)%tr.length;play()}}
+function playerUI(box,tr){const N=tr.length;let i=Math.max(0,tr.findIndex(t=>t.k===S.brkK)),err=0;
+ box.innerHTML=`<div class="say" id="plN" style="font-size:clamp(20px,3vw,30px)">${N?'🎵 '+esc(tr[i].n):'🎵 Музыки пока нет'}</div><div class="ctl"><button class="btn" id="plP">▶ Играть</button><button class="btn ghost" id="plS">⏹ Стоп</button><button class="btn ghost" id="plX">⏭ Следующая</button></div>${N?`<p class="hint">Песен в танцполе: ${N}. Играют подряд, второй перерыв продолжит с того же места.</p>`:'<p class="hint">Загрузите песни: «Программа» → «🎵 Музыка».</p>'}`;
+ const play=()=>{if(!N)return;stopAud();libStop();const a=AUD=mkAud(tr[i]);a.onplaying=()=>{err=0};a.onended=()=>{next()};a.onerror=()=>{if(AUD===a&&++err<N)next()};a.play().catch(()=>{});S.brkK=tr[i].k;save();const e=$('plN');if(e)e.textContent='🎵 '+tr[i].n};
+ const next=()=>{if(!N)return;i=(i+1)%N;play()};
+ $('plP').onclick=()=>{if(AUD&&AUD.paused&&!AUD.ended)AUD.play().catch(()=>{});else if(!AUD)play()};$('plS').onclick=()=>{if(AUD)AUD.pause()};$('plX').onclick=next}
 const SFX={
  tk(i){tkS(i%2)},
  click(){glock(1568,0,.07,.4)},tick(){glock(2093,0,.05,.2)},
@@ -514,7 +577,7 @@ $('sndB').onclick=()=>{muted=!muted;if(muted){hush();stopMel()}$('sndB').textCon
 /* ================= ЗВОНКИ ================= */
 const BELLS=[['Первый звонок','Через 3 минуты продолжаем игру!'],['Второй звонок','Возвращаемся за столы — через минуту начинаем'],['Третий звонок','Занимаем места — игра продолжается! 🎄']];
 let bellUntil=0;
-function ring(n){const [a,b]=BELLS[n-1];$('bellT').textContent=a;$('bellS').textContent=b;$('bell').classList.remove('hide');$('bell').querySelector('.tap').style.visibility='hidden';if(AUD)AUD.volume=.25;const w=seq(JB,0,.17);bellUntil=Date.now()+w*1000+300;setTimeout(()=>{$('bell').querySelector('.tap').style.visibility='visible';say(b.replace('🎄',''),()=>{if(AUD)AUD.volume=1})},w*1000+300)}
+function ring(n){const [a,b]=BELLS[n-1];$('bellT').textContent=a;$('bellS').textContent=b;$('bell').classList.remove('hide');$('bell').querySelector('.tap').style.visibility='hidden';duck(true);const w=seq(JB,0,.17);bellUntil=Date.now()+w*1000+300;setTimeout(()=>{$('bell').querySelector('.tap').style.visibility='visible';say(b.replace('🎄',''),()=>duck(false))},w*1000+300)}
 $('bell').onclick=()=>{if(Date.now()<bellUntil)return;$('bell').classList.add('hide')};
 $('bellB').onclick=()=>{SFX.click();modal(`<h2>🔔 Звонок</h2><p class="mut">Новогодняя мелодия и надпись на весь экран</p><div class="ctl" style="flex-direction:column;align-items:stretch">${BELLS.map((b,i)=>`<button class="btn ${i===2?'':'ghost'}" data-b="${i+1}">${b[0]}</button>`).join('')}<button class="btn ghost sm" id="mx">Закрыть</button></div>`);
  $('mbox').querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{closeM();ring(+x.dataset.b)});$('mx').onclick=closeM};
@@ -578,10 +641,13 @@ function renderHost(){$('hostPrz').value=S.data.prizes||'';const P=lines(S.data.
  $('hostPred').innerHTML=P.map((p,i)=>{const used=S.predUsed.includes(i);return `<div style="display:grid;grid-template-columns:34px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);${used?'opacity:.55':''}"><b style="color:var(--mut)">${used?'✓':i+1}</b><div><div>${esc(p[0])}</div><div style="color:var(--yel);font-weight:800;margin-top:3px">🎁 ${esc(p[1]||'—')}${used&&W[i]?` <span class="mut" style="font-weight:600">→ ${esc(W[i])}</span>`:''}</div></div></div>`}).join('')}
 let LIB=null,LIBi=-1;
 function libStop(){if(LIB){try{LIB.pause()}catch(e){}LIB=null}LIBi=-1;libUI()}
-function libPlay(i){if(LIBi===i&&LIB){if(LIB.paused)LIB.play().catch(()=>{});else LIB.pause();libUI();return}if(LIB){try{LIB.pause()}catch(e){}}LIBi=i;LIB=new Audio(MUSIC.lib[i].f);LIB.onended=()=>{LIB=null;LIBi=-1;libUI()};LIB.onpause=LIB.onplay=()=>libUI();LIB.play().catch(()=>{});libUI()}
+function libPlay(i){if(LIBi===i&&LIB){if(LIB.paused)LIB.play().catch(()=>{});else LIB.pause();libUI();return}if(LIB){try{LIB.pause()}catch(e){}}stopAud();LIBi=i;LIB=mkAud(MUSIC.lib[i]);LIB.onended=()=>{LIB=null;LIBi=-1;libUI()};LIB.onpause=LIB.onplay=()=>libUI();LIB.play().catch(()=>{});libUI()}
 function libUI(){const m=$('musmini');if(m){m.innerHTML=LIB?`<button class="chip" id="musStopB" style="cursor:pointer">🎵 ${LIB.paused?'⏸':'▶'} ${esc(MUSIC.lib[LIBi].n)} ⏹</button>`:'';if($('musStopB'))$('musStopB').onclick=libStop}
- const L=$('musList');if(!L)return;L.innerHTML=MUSIC.lib.length?MUSIC.lib.map((t,i)=>`<div class="panel" style="display:flex;align-items:center;gap:12px;margin:10px 0;${i===LIBi?'border-color:var(--gold)':''}"><button class="btn sm" data-ml="${i}">${i===LIBi&&LIB&&!LIB.paused?'⏸':'▶'}</button><div style="flex:1;font-weight:800">${i+1}. ${esc(t.n)}</div>${i===LIBi?'<button class="btn red sm" data-ms="1">⏹</button>':''}</div>`).join(''):'<p class="hint">Песен пока нет.</p>';
- L.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>libPlay(+b.dataset.ml));L.querySelectorAll('[data-ms]').forEach(b=>b.onclick=libStop)}
+ const L=$('musList');if(!L)return;L.innerHTML=MUSIC.lib.map((t,i)=>`<div class="panel" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0;padding:12px 16px;${i===LIBi?'border-color:var(--gold)':''}"><button class="btn sm" data-ml="${i}" aria-label="Играть или пауза">${i===LIBi&&LIB&&!LIB.paused?'⏸':'▶'}</button>${i===LIBi?'<button class="btn red sm" data-ms="1" aria-label="Стоп">⏹</button>':''}<div style="flex:1 1 220px;font-weight:800">${i+1}. ${esc(t.n)}</div>${t.k?`<button class="btn sm ${t.b?'ok':'ghost'}" data-mt="b" data-k="${esc(t.k)}" aria-pressed="${t.b}">${t.b?'✓ ':''}Танцпол</button><button class="btn sm ${t.d?'ok':'ghost'}" data-mt="d" data-k="${esc(t.k)}" aria-pressed="${t.d}">${t.d?'✓ ':''}Повтори танец</button><button class="btn ghost sm" data-mx="${esc(t.k)}" aria-label="Убрать песню">✕</button>`:''}</div>`).join('');
+ L.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>libPlay(+b.dataset.ml));L.querySelectorAll('[data-ms]').forEach(b=>b.onclick=libStop);
+ L.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const t=USR.find(x=>x.k===b.dataset.k);if(!t)return;const p=b.dataset.mt;S.mus[t.k]={...S.mus[t.k],[p]:!t[p]};save();musBuild();libUI()});
+ L.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{if(b.dataset.arm)musDel(b.dataset.mx);else{b.dataset.arm=1;b.textContent='Убрать?'}})}
+$('musAdd').onclick=()=>$('musF').click();$('musF').onchange=async e=>{await musLoad(e.target.files);e.target.value=''};
 function openMusic(){show('mus');libUI()}
 
 
@@ -696,7 +762,7 @@ R.dance=(id,el)=>{const SEC=15,TOT=90;
   const sh=()=>{$('dE').textContent=MOVES[cur][0];$('dN').textContent=MOVES[cur][1];$('dE').animate([{transform:'scale(.6)'},{transform:'scale(1)'}],{duration:300})};
   const nx=()=>{let f=MOVES.map((m,i)=>i).filter(i=>!used.includes(i));if(!f.length){used=[];f=MOVES.map((m,i)=>i)}cur=f[rnd(f.length)];used.push(cur);sh();SFX.ding()};
   const fin=(byTime)=>{clearInterval(iv);stopAud();if(byTime){SFX.buzz();setTimeout(()=>say('Время вышло!'),600)}setTimeout(s3,byTime?2200:200)};
-  sh();if(MUSIC.dance.length){stopAud();AUD=new Audio(MUSIC.dance[rnd(MUSIC.dance.length)]);AUD.loop=true;AUD.play().catch(()=>{})}
+  sh();if(MUSIC.dance.length){stopAud();libStop();AUD=mkAud(MUSIC.dance[rnd(MUSIC.dance.length)]);AUD.loop=true;AUD.play().catch(()=>{})}
   let lastTask=0;iv=every(()=>{const now=Date.now();if(run)el0+=now-last;last=now;const t=el0/1000,left=Math.max(0,Math.ceil(TOT-t));const e=$('dT');if(!e){clearInterval(iv);return}e.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('dBar').style.width=Math.min(100,(t%SEC)/SEC*100)+'%';const tk=Math.floor(t/SEC);if(tk>lastTask){lastTask=tk;if(t<TOT)nx()}if(t>=TOT)fin(true)},100);
   $('dGo').onclick=()=>{run=!run;$('dGo').textContent=run?'⏸ Пауза':'▶ Продолжить';if(AUD){run?AUD.play().catch(()=>{}):AUD.pause()}};
   $('dSk').onclick=nx;$('dEnd').onclick=()=>fin(false)};
@@ -803,6 +869,7 @@ function confetti(){const c=$('cf'),x=c.getContext('2d');c.width=innerWidth;c.he
 
 /* ================= СТАРТ ================= */
 if(S.started)goProg();else{renderSetup();show('setup')}
+musInit();
 }
 </script>
 </body>
