@@ -522,24 +522,27 @@ const TRK={"imaelangelbadtimes":["Imael Angel — Bad Times",0,0,1],
  "дилижансновогодняя":["Дилижанс — Новогодняя",31,0,0.79],
  "маринадевятовакабынебылозимы":["Марина Девятова — Кабы не было зимы",0,0,0.78],
  "alexferraribarabaraberebereriodejaneiroremix":["Alex Ferrari — Bara Bara Bere Bere",32,0,0.82]};
+/* песни, лежащие рядом с игрой: [ключ, файл]; заполнено только в закрытой копии в Claude */
+const HOSTED=[];
 const OWN={n:'Новый год в Софье',f:'music/novyi-god-v-sofie.mp3',v:1,k:''};
 const MUSIC={lib:[OWN],brk:[],dance:[]};let USR=[];
 const tkey=f=>f.normalize('NFC').toLowerCase().replace(/\.[a-z0-9]{2,4}$/,'').replace(/\[audiovk\.com\]/g,'').replace(/^\s*\d+\s*-\s*/,'').replace(/\s\(\d+\)\s*$/,'').replace(/[^\p{L}\p{N}]/gu,'');
 const tname=f=>f.normalize('NFC').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/\[audiovk\.com\]/ig,'').replace(/^\s*\d+\s*-\s*/,'').trim();
 let MDBp=null;function mdb(){return MDBp||(MDBp=new Promise((ok,no)=>{const r=indexedDB.open('sofia-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
 const mdo=(m,f)=>mdb().then(d=>new Promise((ok,no)=>{const t=d.transaction('t',m),q=f(t.objectStore('t'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
-function musAdd(k,name,blob){const o=USR.find(t=>t.k===k);if(o){URL.revokeObjectURL(o.f);USR=USR.filter(t=>t!==o)}const m=TRK[k];USR.push({k,n:m?m[0]:tname(name),f:URL.createObjectURL(blob),v:m?m[3]:.7,o:m?m[1]:500,b0:m?!!m[1]:true,d0:m?!!m[2]:false})}
+function musAdd(k,name,blob,url){const o=USR.find(t=>t.k===k);if(o){URL.revokeObjectURL(o.f);USR=USR.filter(t=>t!==o)}const m=TRK[k];USR.push({k,n:m?m[0]:tname(name),f:url||URL.createObjectURL(blob),v:m?m[3]:.7,o:m?m[1]:500,b0:m?!!m[1]:true,d0:m?!!m[2]:false})}
 function musBuild(){S.mus=S.mus||{};const cur=LIBi>=0?MUSIC.lib[LIBi]?.k:null;USR.sort((a,b)=>(a.o||999)-(b.o||999)||a.n.localeCompare(b.n,'ru'));
  USR.forEach(t=>{const u=S.mus[t.k]||{};t.b=u.b??t.b0;t.d=u.d??t.d0});MUSIC.lib=[OWN,...USR];MUSIC.brk=USR.filter(t=>t.b);MUSIC.dance=USR.filter(t=>t.d);if(cur!==null)LIBi=MUSIC.lib.findIndex(t=>t.k===cur)}
-async function musInit(){try{const [K,V]=[await mdo('readonly',s=>s.getAllKeys()),await mdo('readonly',s=>s.getAll())];K.forEach((k,i)=>musAdd(k,V[i].name,V[i].blob));musBuild();libUI();const b=$('bpl');if(b&&!AUD)playerUI(b,MUSIC.brk)}catch(e){}}
+async function musInit(){HOSTED.forEach(([k,f])=>{if(!S.mus?.[k]?.x)musAdd(k,k,null,f)});if(HOSTED.length){musBuild();libUI();$('musSt').textContent='Песни уже в игре, загружать их не нужно. Кнопка — чтобы добавить новые.'}try{const [K,V]=[await mdo('readonly',s=>s.getAllKeys()),await mdo('readonly',s=>s.getAll())];K.forEach((k,i)=>musAdd(k,V[i].name,V[i].blob));musBuild();libUI();const b=$('bpl');if(b&&!AUD)playerUI(b,MUSIC.brk)}catch(e){}}
 async function musLoad(files){const A=[...files].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(f.name)),st=$('musSt');if(!A.length){st.textContent='Здесь нет песен. Распакуйте архив и выберите сами файлы mp3.';return}
  let bad=0;try{navigator.storage?.persist?.()}catch(e){}
  for(let i=0;i<A.length;i++){st.textContent=`Загружаю ${i+1} из ${A.length}…`;const k=tkey(A[i].name)||'f'+A[i].size;
   if(LIB&&MUSIC.lib[LIBi]?.k===k)libStop();
   try{await mdo('readwrite',s=>s.put({name:A[i].name,blob:A[i]},k))}catch(e){bad++}
+  if(S.mus?.[k]?.x){delete S.mus[k].x;save()}
   musAdd(k,A[i].name,A[i])}
  musBuild();libUI();st.textContent=bad?`Песни добавлены, но ${bad} не сохранились в браузере: после закрытия страницы их нужно будет выбрать снова.`:`Готово! Песен загружено: ${A.length}. Они сохранены в этом браузере.`}
-async function musDel(k){if(LIB&&MUSIC.lib[LIBi]?.k===k)libStop();const o=USR.find(t=>t.k===k);if(!o)return;URL.revokeObjectURL(o.f);USR=USR.filter(t=>t!==o);musBuild();libUI();try{await mdo('readwrite',s=>s.delete(k))}catch(e){}}
+async function musDel(k){if(LIB&&MUSIC.lib[LIBi]?.k===k)libStop();const o=USR.find(t=>t.k===k);if(!o)return;URL.revokeObjectURL(o.f);USR=USR.filter(t=>t!==o);S.mus[k]={...S.mus[k],x:1};save();musBuild();libUI();try{await mdo('readwrite',s=>s.delete(k))}catch(e){}}
 function mkAud(t){const a=new Audio(t.f);a.v0=t.v;a.volume=t.v;return a}
 const duck=on=>[AUD,LIB].forEach(a=>{if(a)a.volume=a.v0*(on?.25:1)});
 let AUD=null;function stopAud(){if(AUD){try{AUD.onended=null;AUD.pause()}catch(e){}AUD=null}}
