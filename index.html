@@ -121,7 +121,7 @@ details.spoil summary{cursor:pointer;font-weight:900;font-size:19px;padding:6px 
   <h1 style="margin:10px 0">📋 Для ведущего</h1>
   <div class="panel"><h2>🎁 Призы</h2><p class="mut">По одному в строке. Можно писать, за какой конкурс.</p><textarea id="hostPrz" rows="16" style="width:100%"></textarea></div>
   <div class="panel"><h2>🏆 Призы командам за места</h2><p class="mut">Показываются на экране награждения.</p><div id="prizesEd"></div></div>
-  <div class="panel"><h2>🐊 Слова для крокодила</h2><p class="mut">Говорите показывающему по порядку: круг 1 — слова 1–5, круг 2 — 6–10, остальные — запасные. Править — в настройках.</p><ol id="hostCroc" style="font-size:20px;font-weight:800;line-height:1.7;margin:0;padding-left:34px"></ol></div>
+  <div class="panel"><h2>🐊 Слова для крокодила</h2><p class="mut">Говорите показывающему по порядку: слова 1–5, остальные — запасные. Править — в настройках.</p><ol id="hostCroc" style="font-size:20px;font-weight:800;line-height:1.7;margin:0;padding-left:34px"></ol></div>
   <div class="panel"><details class="spoil"><summary>🙈 Угадай мелодию — ответы (не открывайте, если играете сами)</summary><ol id="hostMel" style="font-size:18px;line-height:1.7;padding-left:30px"></ol></details></div>
   <div class="panel"><h2>🔮 Предсказания и подарки</h2><p class="mut">✓ — уже выпало (и кому). Править текст и подарки — в настройках.</p><div id="hostPred"></div></div>
 </section>
@@ -260,31 +260,31 @@ const pair=l=>{const k=l.indexOf('|');return k<0?[l.trim(),'']:[l.slice(0,k).tri
 const COLORS=['#ff7a85','#6cb8ff','#a6dd6a','#ffb347','#b79bff','#ff8fc7'];
 const PLACE=[50,30,20,10,10,10];
 const BL={
- intro:{t:'intro',e:'🎙️',n:'Приветствие',min:3,d:'Голос ведущего приветствует гостей, затем звучат аплодисменты, пауза 5 секунд и музыка выхода. Всё идёт само, кнопками можно повторить любую часть.'},
+ intro:{t:'intro',e:'🎙️',n:'Приветствие',min:5,d:'Голос ведущего приветствует гостей, затем звучат аплодисменты, пауза 5 секунд и музыка выхода. Всё идёт само, кнопками можно повторить любую часть.'},
  pred:{t:'pred',e:'🔮',n:'Предсказания на 2027 год',min:10,v:'Дорогие друзья! Узнаем, что приготовил для вас двадцать седьмой год. Игра сама выберет, кому достанется предсказание, а к каждому предсказанию — маленький подарок.',d:'Игра выбирает человека, он выходит и получает предсказание вместе с маленьким подарком. Подарок — шуточная «иллюстрация» к предсказанию. Очков нет.'},
  quiz1:{t:'quiz',e:'❓',n:'Квиз · часть 1',min:25,rounds:['art','science','sport','lit'],v:'Начинаем квиз! Будет несколько раундов по пять вопросов. Записывайте ответы командой на листочке. После пятого вопроса листочки сдаются ведущему, и мы вместе проверим ответы. За каждый верный ответ — десять очков.',d:'Раунд — 5 вопросов. Команды пишут ответы на листочке, после пятого вопроса сдают листочки. Потом на экране открываются правильные ответы, ведущий проверяет и вводит, сколько верных у каждой команды. Верный ответ — 10 очков.'},
  p3:{t:'perf',team:3,min:5},
  p4:{t:'perf',team:4,min:5},
- toast5:{t:'toast',e:'🥂',n:'Тост',min:5,tt:4,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
- toast1:{t:'toast',e:'🥂',n:'Тост',min:5,tt:0,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
+ toast5:{t:'toast',e:'🥂',n:'Тост',min:3,tt:4,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
+ toast1:{t:'toast',e:'🥂',n:'Тост',min:3,tt:0,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
  who:{t:'round',e:'🕵️',n:'Угадай, о ком речь',min:8,round:'who',v:'Игра «Угадай, о ком речь». Сейчас прозвучат удивительные факты о ваших коллегах. Записывайте на листочке, о ком каждый факт. Ответы откроем в самом конце.',d:'Ведущий читает факты о коллегах — имён на экране нет. Команды пишут на листочке, о ком каждый факт. В конце листочки сдают, на экране открываются ответы. Верный ответ — 10 очков.'},
  puzzle:{t:'race',e:'🧩',n:'Найди пазлы и собери',min:10,clock:true,v:'Внимание! По залу спрятаны кусочки пазлов. Каждая команда ищет и собирает чужую картинку. Кто первым соберёт — тот победил!',d:'Части пазлов спрятаны по залу. Спорт собирает пазл «Садика», Садик — «Молодёжи», Молодёжь — «Учителей», Учителя — «Администрации», Администрация — «Спорта». Запустите секундомер и нажимайте на команду, как только она собрала картинку.'},
- brk1:{t:'break',e:'💃',n:'Танцпол и перекур',min:15,v:'Объявляется перерыв! Танцпол открыт. Мы позовём вас звонком.'},
+ brk1:{t:'break',e:'💃',n:'Танцпол и перекур',min:10,v:'Объявляется перерыв! Танцпол открыт. Мы позовём вас звонком.'},
  melody:{t:'round',e:'🎼',n:'Угадай мелодию',min:8,round:'mel',v:'Угадай мелодию! Слушайте внимательно и записывайте на листочке название каждой мелодии.',d:'Звучит мелодия — команды пишут на листочке название. После последней мелодии листочки сдают, на экране открываются ответы. Верный ответ — 10 очков.'},
  p1:{t:'perf',team:1,min:5},
  hands:{t:'race',e:'🍊',n:'Не мои руки',min:7,clock:true,pick:2,prize:'2 мандариновых пива',v:'Конкурс «Не мои руки»! От каждой команды выходит пара. Один прячет руки за спину, второй встаёт сзади и своими руками чистит мандарин и кормит партнёра. Кто быстрее съест мандарин — победил!',d:'Игра выбирает пару от каждой команды. Один прячет руки за спину, второй садится сзади и своими руками чистит мандарин и кормит партнёра. Нажимайте на команду, как только мандарин съеден.'},
- toast2:{t:'toast',e:'🥂',n:'Тост',min:5,tt:1,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
+ toast2:{t:'toast',e:'🥂',n:'Тост',min:3,tt:1,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
  quiz2:{t:'quiz',e:'❓',n:'Квиз · часть 2',min:25,rounds:['ny','emoji','food','animals'],v:'Вторая часть квиза! Правила те же: пять вопросов в раунде, ответы пишем на листочке, потом сдаём и проверяем.',d:'Правила те же: 5 вопросов, листочки, потом ответы и подсчёт.'},
  p0:{t:'perf',team:0,min:5},
  dance:{t:'dance',e:'🕺',n:'Повтори танец',min:8,pick:1,v:'Танцевальный конкурс! От каждой команды выходит один человек. На экране будут появляться задания — изображайте их в танце. Победителя выберет зал аплодисментами!',d:'Игра выбирает по одному человеку от команды. Нажмите «Играем»: полторы минуты меняются задания: голос называет задание, и сразу играет музыка, все танцуют одновременно. Потом откроется экран начисления очков — победителя выбирает зал.'},
- brk2:{t:'break',e:'💃',n:'Танцпол и перекур',min:15,v:'Объявляется перерыв! Танцпол открыт. Мы позовём вас звонком.'},
+ brk2:{t:'break',e:'💃',n:'Танцпол и перекур',min:10,v:'Объявляется перерыв! Танцпол открыт. Мы позовём вас звонком.'},
  p2:{t:'perf',team:2,min:5},
- toast4:{t:'toast',e:'🥂',n:'Тост',min:5,tt:3,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
- toast3:{t:'toast',e:'🥂',n:'Тост',min:5,tt:2,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
- croc:{t:'croc',e:'🐊',n:'Новогодний крокодил',min:14,v:'Новогодний крокодил! От каждой команды выходит один человек и без слов показывает загаданное слово. Будет два круга: каждый покажет по два слова. Команда, которая угадала, получает двадцать очков!',d:'Игра выбирает показывающего от каждой команды. Два круга: те же люди показывают по второму слову. Ведущий берёт слово по номеру из «Для ведущего», говорит его показывающему на ухо, запускает минуту и отмечает, какие команды угадали (+20).'},
+ toast4:{t:'toast',e:'🥂',n:'Тост',min:3,tt:3,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
+ toast3:{t:'toast',e:'🥂',n:'Тост',min:3,tt:2,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
+ croc:{t:'croc',e:'🐊',n:'Новогодний крокодил',min:8,v:'Новогодний крокодил! От каждой команды выходит один человек и без слов показывает загаданное слово. Команда, которая угадала, получает двадцать очков!',d:'Игра выбирает показывающего от каждой команды. По очереди: ведущий берёт слово по номеру из «Для ведущего», говорит его показывающему на ухо, запускает минуту и отмечает, какие команды угадали (+20).'},
  video:{t:'video',e:'🎬',n:'Видео',min:5,d:'Нажмите ▶ на видео. На весь экран — кнопка в углу видео.'},
  lotto:{t:'lotto',e:'🎁',n:'Розыгрыш оставшихся призов',min:10,v:'А теперь — розыгрыш оставшихся призов! Их получат те, кто сегодня ещё остался без подарка.',d:'Игра сама знает, кто уже получил призы за конкурсы и места (поправить — в настройках). Она выбирает случайного человека и шуточное задание: выполнил — забирает любой приз из оставшихся.'},
- disco:{t:'disco',e:'🪩',n:'Дискотека',min:30,v:'А теперь — дискотека! Все на танцпол!',d:'Песни танцпола играют подряд. Список песен — в разделе «Музыка».'},
+ disco:{t:'disco',e:'🪩',n:'Дискотека',min:0,v:'А теперь — дискотека! Все на танцпол!',d:'Песни танцпола играют подряд. Список песен — в разделе «Музыка».'},
  final:{t:'final',e:'🏆',n:'Награждение',min:10,v:'Настало время подвести итоги нашей большой новогодней игры!',d:'Объявляйте места с последнего.'}
 };
 const PERF_D='Команда показывает свой номер. Жюри ставит от 1 до 5 звёзд, каждая звезда — 10 очков. За овации зала +5.';
@@ -406,20 +406,16 @@ facts:`Ест пряники с чесноком — и уверена, что �
 Так любила детский сад, что оставалась там ночевать | Галя Го.
 Целый год каждое утро спала в мешках с мукой и в огромной тестомесилке | Настя
 В школе заняла первое место на конкурсе снежных фигур — среди всей школы | Таня Л.`,
-croc:`Снегурочка
-Салат оливье
-Бой курантов
-Распутать гирлянду
-Селёдка под шубой
-Бенгальский огонь
-Лепить пельмени
-Дед Мороз застрял в трубе
-Подарок под ёлкой
-Обращение президента
-Снеговик
-Мандарин
-Ёлочная игрушка
-Новогодний корпоратив`,
+croc:`Селёдка под шубой
+Ирония судьбы
+Новогодний утренник
+Снежная королева
+Холодец
+Северное сияние
+Ёлочный базар
+Похмелье
+Хоровод
+Мишура`,
 pool:`Приз 1
 Приз 2
 Приз 3
@@ -458,6 +454,7 @@ if(S&&!(S.teamsV>=3)){const M={'Спорт':{'Соня':'Соня К.','Лена
 if(S&&!(S.teamsV>=4)){(S.teams||[]).forEach(t=>{let L=lines(t.p);if(t.n==='Администрация')L=L.map(x=>x==='Аня'?'Аня Ч.':x);if(t.n==='Учителя'&&!L.includes('Галя Го.'))L.splice(1,0,'Галя Го.');t.p=L.join('\n')});S.teamsV=4}
 if(S&&S.factsV===2){S.data.facts=DEFDATA.facts;S.factsV=3}
 if(S&&!(S.factsV>=2)){S.data.facts=DEFDATA.facts;S.rd.who=undefined;delete S.rd.who;if(S.data.prizes===undefined)S.data.prizes=DEFDATA.prizes;S.factsV=3;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(S&&!(S.crocV>=3)){S.data.croc=DEFDATA.croc;S.crocV=3}
 if(S&&S.prizesV===2){S.data.prizes=DEFDATA.prizes;S.prizesV=3}
 if(S&&!(S.prizesV>=2)){S.data.prizes=DEFDATA.prizes;S.data.croc=DEFDATA.croc;if(!(S.places||[]).some(Boolean))S.places=['Календари — каждому в команде','Новогодние мешочки — каждому в команде','Утешительные призы — каждому в команде','',''];S.prizesV=3}
 if(S&&S.predV!==4){S.data=S.data||{};S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=4}
@@ -472,6 +469,8 @@ const people=i=>lines(S.teams[i]?.p);
 const allPeople=()=>S.teams.flatMap((t,i)=>people(i).map(n=>({n,i})));
 
 /* случайный человек из команды: сначала те, кто ещё не участвовал */
+/* кто не участвует в конкретных конкурсах */
+const NOPICK={dance:['Соня Г.'],toast:['Соня Г.']};
 function pickFrom(i,n,avoid=[]){const all=people(i),P=all.filter(x=>!avoid.includes(x));if(!P.length)return Array(n).fill('участник');const out=[];
  while(out.length<n&&out.length<P.length){let fresh=P.filter(x=>!S.part.includes(x)&&!out.includes(x));
   if(!fresh.length){S.part=S.part.filter(x=>!all.includes(x)||out.includes(x)||avoid.includes(x));fresh=P.filter(x=>!S.part.includes(x)&&!out.includes(x));if(!fresh.length)break}
@@ -644,7 +643,7 @@ let rstArm=0;$('resetAll').onclick=()=>{if(Date.now()-rstArm>4000){rstArm=Date.n
 function goProg(){const on=S.prog.filter(p=>p.on),nx=on.find(p=>!S.done[p.id]);
  const m=on.reduce((a,p)=>a+p.min,0),dn=on.filter(p=>S.done[p.id]).length;
  $('progInfo').textContent=`${on.length} номеров · около ${Math.floor(m/60)} ч ${m%60} мин · пройдено ${dn}`;
- $('plist').innerHTML=on.map((p,k)=>`<button class="it ${S.done[p.id]?'done':''} ${nx&&nx.id===p.id?'next':''}" data-id="${p.id}"><span class="no">${String(k+1).padStart(2,'0')}</span><span class="em">${esc(be(p.id))}</span><span><div class="nm">${esc(bn(p.id))}</div><div class="sub">${p.min} мин</div></span><span class="st">${S.done[p.id]?'✓ готово':nx&&nx.id===p.id?'сейчас →':''}</span></button>`).join('');
+ $('plist').innerHTML=on.map((p,k)=>`<button class="it ${S.done[p.id]?'done':''} ${nx&&nx.id===p.id?'next':''}" data-id="${p.id}"><span class="no">${String(k+1).padStart(2,'0')}</span><span class="em">${esc(be(p.id))}</span><span><div class="nm">${esc(bn(p.id))}</div><div class="sub">${p.min?p.min+' мин':'до конца вечера'}</div></span><span class="st">${S.done[p.id]?'✓ готово':nx&&nx.id===p.id?'сейчас →':''}</span></button>`).join('');
  $('plist').querySelectorAll('.it').forEach(b=>b.onclick=()=>{SFX.click();openBlock(b.dataset.id)});show('prog')}
 $('toSet').onclick=()=>{renderSetup();show('setup')};
 $('toHost').onclick=()=>{renderHost();show('host')};$('hostBack').onclick=()=>goProg();
@@ -686,12 +685,12 @@ function openBlock(id){const b=BL[id];if(b.t!=='break'&&S.brkEnd){S.brkEnd=0;S.b
 /* выбор людей от каждой команды */
 function pickUI(el,id,n,opt={}){el.insertAdjacentHTML('beforeend',`<div class="stage"><p class="hint" style="margin-top:0">${n>1?`От каждой команды выходят ${n} человека`:'От каждой команды выходит один человек'}</p><div class="pl" id="pk"></div><div class="ctl"><button class="btn" id="pkGo">🎲 Выбрать участников</button>${opt.onNext?`<button class="btn ok hide" id="pkNext" style="font-size:21px;padding:18px 34px">${opt.next||'Играем →'}</button>`:''}</div></div>`);
  const draw=(spin)=>{const P=S.picks[id]||{};el.querySelector('#pk').innerHTML=S.teams.map((t,i)=>`<div class="tb" style="--c:${t.c}"><b>${esc(t.e)} ${esc(t.n)}</b><div class="who" id="pw${i}">${P[i]?P[i].map(esc).join('<br>'):'…'}</div>${P[i]&&!spin&&!opt.noRe?`<button class="btn ghost sm" data-r="${i}" style="margin-top:6px">↻ Другой</button>`:''}</div>`).join('');
-  el.querySelectorAll('#pk [data-r]').forEach(b=>b.onclick=()=>{const i=+b.dataset.r,old=S.picks[id][i];S.part=S.part.filter(x=>!old.includes(x));S.picks[id][i]=pickFrom(i,n,old);save();SFX.ding();draw()});
+  el.querySelectorAll('#pk [data-r]').forEach(b=>b.onclick=()=>{const i=+b.dataset.r,old=S.picks[id][i];S.part=S.part.filter(x=>!old.includes(x));S.picks[id][i]=pickFrom(i,n,[...old,...(NOPICK[BL[id].t]||[])]);save();SFX.ding();draw()});
   $('pkGo').textContent=S.picks[id]?'🎲 Выбрать заново':'🎲 Выбрать участников';if(opt.noRe&&S.picks[id]&&!spin)$('pkGo').classList.add('hide');if(opt.onNext&&$('pkNext'))$('pkNext').classList.toggle('hide',!(S.picks[id]&&!spin))};
  if(opt.onNext)$('pkNext').onclick=()=>{SFX.open();opt.onNext()};
  draw();
  $('pkGo').onclick=()=>{const old=S.picks[id];if(old){Object.values(old).flat().forEach(x=>{S.part=S.part.filter(y=>y!==x)})}
-  const res={};S.teams.forEach((t,i)=>res[i]=pickFrom(i,n));S.picks[id]=res;save();
+  const res={};S.teams.forEach((t,i)=>res[i]=pickFrom(i,n,NOPICK[BL[id].t]||[]));S.picks[id]=res;save();
   let k=0;const step=()=>{S.teams.forEach((t,i)=>{const e=$('pw'+i);if(!e)return;const P=people(i);e.innerHTML=k<14?(P.length?esc(P[rnd(P.length)]):'…'):res[i].map(esc).join('<br>')});if(k<14){SFX.spin(k);k++;setTimeout(step,50+k*k*1.6)}else{SFX.ding();draw()}};draw(true);step()}}
 
 /* места: тап по командам в порядке финиша */
@@ -739,10 +738,10 @@ const INTRO='Дорогие друзья! Рады приветствовать 
 let introT=[];
 R.intro=(id,el)=>{introT.forEach(clearTimeout);introT=[];
  el.innerHTML=`<div class="stage"><div style="font-size:70px">🎙️✨</div><div class="say">${esc(INTRO)}</div>
- <div class="ctl" style="margin:18px 0"><button class="btn ghost" id="inS">🗣️ Повторить приветствие</button><button class="btn" id="inM">🎵 Музыка</button><button class="btn red sm" id="inX">Стоп</button></div>
- <p class="hint">Песню выхода включите в разделе «Музыка» — она играет, даже если вы перейдёте к другим номерам.</p></div>`;
+ <div class="ctl" style="margin:18px 0"><button class="btn ghost" id="inS">🗣️ Повторить приветствие</button><button class="btn" id="inM">🎵 Новый год в Софье</button><button class="btn red sm" id="inX">Стоп</button></div>
+ <p class="hint">Песня играет, даже если вы перейдёте к другим номерам. Остановить — ⏹ в верхней строке или «Стоп».</p></div>`;
  const run=()=>{hush();stopMel();say(INTRO)};
- $('inS').onclick=run;$('inM').onclick=()=>openMusic();$('inX').onclick=()=>{hush();stopMel()};
+ $('inS').onclick=run;$('inM').onclick=()=>{hush();libPlay(0)};$('inX').onclick=()=>{hush();stopMel();libStop()};
  introT.push(setTimeout(run,400))};
 R.pred=(id,el)=>{const P=lines(S.data.pred).map(pair);
  el.innerHTML=`<div class="stage"><div class="pcard" id="pc" style="margin-top:0"><div class="say">Кому достанется первое предсказание?</div></div><div class="ctl" style="margin-top:40px"><button class="btn" id="pGo" style="font-size:21px;padding:18px 34px">✨ Следующее предсказание</button></div><p class="mut" id="pLeft" style="margin-top:16px"></p></div>`;
@@ -768,7 +767,7 @@ R.toast=(id,el)=>{const ti=BL[id].tt%S.teams.length,t=S.teams[ti],cur=S.picks[id
  el.innerHTML=`<div class="stage"><div style="font-size:80px">🥂</div><div class="mut" style="font-weight:900;font-size:22px">Тост от команды «${esc(t.n)}» произносит</div><div class="say" id="tw" style="color:var(--yel);font-size:clamp(44px,8vw,90px)">${cur?esc(cur.n):'…'}</div>
  ${cur?'<p class="note">+5 очков команде</p>':'<div class="ctl" style="margin-top:30px"><button class="btn" id="tGo">🎲 Кто говорит тост?</button></div>'}</div>`;
  if(cur)return;
- $('tGo').onclick=()=>{const P=people(ti);let f=P.filter(x=>!S.toasted.includes(x));if(!f.length)f=P;const w=f.length?f[rnd(f.length)]:'участник команды';S.toasted.push(w);S.picks[id]={n:w,i:ti};add(ti,5,'Тост');save();$('tGo').remove();
+ $('tGo').onclick=()=>{const P=people(ti).filter(x=>!NOPICK.toast.includes(x));let f=P.filter(x=>!S.toasted.includes(x));if(!f.length)f=P;const w=f.length?f[rnd(f.length)]:'участник команды';S.toasted.push(w);S.picks[id]={n:w,i:ti};add(ti,5,'Тост');save();$('tGo').remove();
   let k=0;const step=()=>{const e=$('tw');if(!e)return;if(k<16){e.textContent=P.length?P[rnd(P.length)]:'…';SFX.spin(k);k++;setTimeout(step,50+k*k*1.5)}else{e.textContent=w;e.insertAdjacentHTML('afterend','<p class="note">+5 очков команде</p>');SFX.fanfare();say(w+'! Вам слово!')}};step()}};
 
 /* — гонки — */
@@ -808,11 +807,11 @@ R.dance=(id,el)=>{const SEC=15,TOT=90;
  s1()};
 
 /* — крокодил — */
-R.croc=(id,el)=>{const T=S.teams.length,RN=2;
+R.croc=(id,el)=>{const T=S.teams.length,RN=1;
  const s1=()=>{el.innerHTML='';pickUI(el,id,1,{noRe:true,next:'🐊 Играем',onNext:()=>{winMark(Object.values(S.picks[id]||{}).flat(),'крокодил');turn(0)}})};
  const turn=n=>{if(n>=T*RN){el.innerHTML='<div class="stage"><div style="font-size:70px">🐊</div><div class="say">Крокодил окончен!</div><p class="hint">Нажмите «Готово — к программе».</p></div>';SFX.fanfare();return}
   const k=n%T,r=Math.floor(n/T)+1,t=S.teams[k],who=((S.picks[id]||{})[k]||['участник']).join(', ');
-  el.innerHTML=`<div class="stage" style="--c:${t.c}"><span class="step">Круг ${r} из ${RN} · показывает ${k+1} из ${T} · слово № ${n+1}</span><div class="forwho" style="font-size:clamp(34px,6vw,64px);margin-top:14px">${esc(who)}</div><div class="say">${esc(t.e)} ${esc(t.n)}</div>
+  el.innerHTML=`<div class="stage" style="--c:${t.c}"><span class="step">Показывает ${k+1} из ${T} · слово № ${n+1}</span><div class="forwho" style="font-size:clamp(34px,6vw,64px);margin-top:14px">${esc(who)}</div><div class="say">${esc(t.e)} ${esc(t.n)}</div>
   <div class="ctl" style="margin:16px 0"><button class="btn" id="cT"></button></div><p class="hint">Слово № ${n+1} — в «Для ведущего». Кто угадал? Можно отметить несколько команд.</p><div id="cG"></div></div>`;
   countdown($('cT'),60);guessUI($('cG'),20,'Крокодил',()=>setTimeout(()=>turn(n+1),400));say((n===T?'Второй круг! ':'')+who+'! Ваша очередь показывать!')};
  s1()};
