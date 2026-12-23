@@ -355,10 +355,10 @@ mel:{n:'Угадай мелодию',i:'🎼',c:'#b79bff',q:[
 const DEFDATA={
 prizes:`ПРЕДСКАЗАНИЯ — подарок каждому (список ниже), 28 шт.
 ТОСТЫ — свеча каждому, кто говорит тост: 5 шт.
-УГАДАЙ, О КОМ РЕЧЬ — сертификат «Магнит» 300 ₽ тому, о ком угадали факт: 5 шт.
+УГАДАЙ, О КОМ РЕЧЬ — сертификат «Магнит» 500 ₽ тому, о ком угадали факт: 5 шт.
 НЕ МОИ РУКИ — мандариновое пиво победившей паре: 2 шт.
-ПОВТОРИ ТАНЕЦ — футболка победителю: 1 шт.; глинтвейн — утешительный
-КРОКОДИЛ — сертификат Wildberries 500 ₽: 5 шт.
+ПОВТОРИ ТАНЕЦ — футболка победителю: 1 шт.; глинтвейн — утешительный: 1 шт.
+КРОКОДИЛ — сертификат Wildberries 300 ₽ каждому показывающему: 5 шт.
 ПАЗЛЫ, КВИЗ, УГАДАЙ МЕЛОДИЮ — без призов
 1 МЕСТО — календари: 7 шт.
 2 МЕСТО — новогодние мешочки (мандарины, конфеты, имитированная икра, бенгальские огни): 7 шт.
@@ -456,7 +456,8 @@ if(S&&!(S.teamsV>=3)){const M={'Спорт':{'Соня':'Соня К.','Лена
 if(S&&!(S.teamsV>=4)){(S.teams||[]).forEach(t=>{let L=lines(t.p);if(t.n==='Администрация')L=L.map(x=>x==='Аня'?'Аня Ч.':x);if(t.n==='Учителя'&&!L.includes('Галя Го.'))L.splice(1,0,'Галя Го.');t.p=L.join('\n')});S.teamsV=4}
 if(S&&S.factsV===2){S.data.facts=DEFDATA.facts;S.factsV=3}
 if(S&&!(S.factsV>=2)){S.data.facts=DEFDATA.facts;S.rd.who=undefined;delete S.rd.who;if(S.data.prizes===undefined)S.data.prizes=DEFDATA.prizes;S.factsV=3;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-if(S&&!(S.prizesV>=2)){S.data.prizes=DEFDATA.prizes;S.data.croc=DEFDATA.croc;if(!(S.places||[]).some(Boolean))S.places=['Календари — каждому в команде','Новогодние мешочки — каждому в команде','Утешительные призы — каждому в команде','',''];S.prizesV=2}
+if(S&&S.prizesV===2){S.data.prizes=DEFDATA.prizes;S.prizesV=3}
+if(S&&!(S.prizesV>=2)){S.data.prizes=DEFDATA.prizes;S.data.croc=DEFDATA.croc;if(!(S.places||[]).some(Boolean))S.places=['Календари — каждому в команде','Новогодние мешочки — каждому в команде','Утешительные призы — каждому в команде','',''];S.prizesV=3}
 if(S&&S.predV!==4){S.data=S.data||{};S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=4}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const score=i=>S.log.reduce((a,l)=>a+(l.t===i?l.p:0),0);
