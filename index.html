@@ -89,6 +89,7 @@ details.spoil summary{cursor:pointer;font-weight:900;font-size:19px;padding:6px 
     <div class="ctl" style="justify-content:flex-start;margin-top:10px"><button class="btn ghost sm" id="addTeam">＋ Команда</button></div></div>
   <div class="panel"><h2>Участники</h2><p class="mut">По одному имени в строке. Игра будет случайно вызывать людей на конкурсы и тосты так, чтобы поучаствовали все.</p><div class="ppl" id="pplEd"></div></div>
   
+  <div class="panel"><h2>🎁 Кто уже получил призы</h2><p class="mut">Игра отмечает сама: тосты, «Не мои руки», «Повтори танец», крокодил, «Угадай, о ком речь» и команды, занявшие 1–3 места. Предсказания не считаются. Нажмите на имя, чтобы поправить вручную. Кто не отмечен — участвует в розыгрыше в конце.</p><div class="ctl" id="wonEd" style="justify-content:flex-start"></div></div>
   <div class="panel"><details class="spoil"><summary>🙈 Вопросы и списки (не открывайте, если сами играете)</summary>
     <div class="lab">Предсказания <small>— строка: предсказание | подарок</small></div><textarea data-k="pred" style="min-height:220px"></textarea>
     <div class="lab">Угадай, о ком речь <small>— строка: факт | имя</small></div><textarea data-k="facts"></textarea>
@@ -282,11 +283,12 @@ const BL={
  toast3:{t:'toast',e:'🥂',n:'Тост',min:5,tt:2,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
  croc:{t:'croc',e:'🐊',n:'Новогодний крокодил',min:14,v:'Новогодний крокодил! От каждой команды выходит один человек и без слов показывает загаданное слово. Будет два круга: каждый покажет по два слова. Команда, которая угадала, получает двадцать очков!',d:'Игра выбирает показывающего от каждой команды. Два круга: те же люди показывают по второму слову. Ведущий берёт слово по номеру из «Для ведущего», говорит его показывающему на ухо, запускает минуту и отмечает, какие команды угадали (+20).'},
  video:{t:'video',e:'🎬',n:'Видео',min:5,d:'Нажмите ▶ на видео. На весь экран — кнопка в углу видео.'},
- lotto:{t:'lotto',e:'🎁',n:'Розыгрыш оставшихся призов',min:10,v:'А теперь — розыгрыш оставшихся призов! Их получат те, кто сегодня ещё остался без подарка.',d:'Серые имена — уже получили приз (тосты отмечены сами). Перед розыгрышем отметьте, кто ещё получил призы. Игра выбирает случайного человека и шуточное задание: выполнил — забирает любой приз из оставшихся.'},
+ lotto:{t:'lotto',e:'🎁',n:'Розыгрыш оставшихся призов',min:10,v:'А теперь — розыгрыш оставшихся призов! Их получат те, кто сегодня ещё остался без подарка.',d:'Игра сама знает, кто уже получил призы за конкурсы и места (поправить — в настройках). Она выбирает случайного человека и шуточное задание: выполнил — забирает любой приз из оставшихся.'},
+ disco:{t:'disco',e:'🪩',n:'Дискотека',min:30,v:'А теперь — дискотека! Все на танцпол!',d:'Песни танцпола играют подряд. Список песен — в разделе «Музыка».'},
  final:{t:'final',e:'🏆',n:'Награждение',min:10,v:'Настало время подвести итоги нашей большой новогодней игры!',d:'Объявляйте места с последнего.'}
 };
 const PERF_D='Команда показывает свой номер. Жюри ставит от 1 до 5 звёзд, каждая звезда — 10 очков. За овации зала +5.';
-const ORDER=['intro','pred','video','quiz1','p3','toast1','who','puzzle','brk1','melody','p1','toast2','hands','quiz2','p0','toast3','croc','brk2','p2','toast4','dance','p4','toast5','final','lotto'];
+const ORDER=['intro','pred','video','quiz1','p3','toast1','who','puzzle','brk1','melody','p1','toast2','hands','quiz2','p0','toast3','croc','brk2','p2','toast4','dance','p4','toast5','final','lotto','disco'];
 const MOVES=[['🌭','Танец сосисок'],['🐧','Замёрзший пингвин'],['💡','Мигающая гирлянда'],['👠','Снегурочка на каблуках по гололёду'],['🍮','Дрожащий холодец'],['🍊','Мандарин, который не даёт себя почистить'],['🎅','Дед Мороз потерял мешок с подарками'],['🥗','Оливье в тазике'],['🤖','Робот-пылесос застрял под диваном'],['🍾','Шампанское, которое вот-вот откроется'],['⛄','Тающий снеговик'],['🐔','Курица на дискотеке'],['⏰','Опаздываю на работу 1 января'],['🎄','Ёлка, которую наряжают'],['🦢','Лебедь, но в валенках'],['🏃‍♀️','Бег за последней скидкой'],['🐟','Селёдка под шубой'],['🥶','Ждём автобус в −30'],['🛁','Ипполит в пальто под душем'],['🧚','Фея, у которой сел телефон'],['💃','Звезда дискотеки 80-х'],['🦆','Утка, которая очень спешит'],['😴','Утро 1 января']];
 
 /* ================= ВОПРОСЫ (пример, заменим) ================= */
@@ -631,11 +633,12 @@ function renderSetup(){
  $('addTeam').disabled=S.teams.length>=6;
  $('pplEd').innerHTML=S.teams.map((t,i)=>`<div><label id="pl${i}" style="color:${t.c}">${esc(t.n)}</label><textarea data-pp="${i}" placeholder="Имя Фамилия"></textarea></div>`).join('');
  $('pplEd').querySelectorAll('[data-pp]').forEach(x=>{x.value=S.teams[+x.dataset.pp].p||'';x.oninput=()=>{S.teams[+x.dataset.pp].p=x.value;save()}});
+ wonUI();
  document.querySelectorAll('textarea[data-k]').forEach(x=>{x.value=S.data[x.dataset.k];x.oninput=()=>{S.data[x.dataset.k]=x.value;save()}})}
 $('addTeam').onclick=()=>{S.teams.push({n:'Команда '+(S.teams.length+1),e:'⭐',c:COLORS[S.teams.length%COLORS.length],p:''});save();renderSetup()};
 $('goGame').onclick=$('setBack').onclick=()=>{S.started=true;save();SFX.open();goProg()};
 let rstArm=0;$('resetAll').onclick=()=>{if(Date.now()-rstArm>4000){rstArm=Date.now();$('resetAll').textContent='Точно сбросить? Нажмите ещё раз';return}
- Object.assign(S,{log:[],done:{},aw:{},rd:{},picks:{},part:[],predUsed:[],predPpl:[],predWho:{},toasted:[],karSel:{},crocI:0,brkEnd:0,brkRung:[],lotGot:[],lotInit:0});save();$('resetAll').textContent='Готово: всё обнулено';rstArm=0};
+ Object.assign(S,{log:[],done:{},aw:{},rd:{},picks:{},part:[],predUsed:[],predPpl:[],predWho:{},toasted:[],karSel:{},crocI:0,brkEnd:0,brkRung:[],lotGot:[],lotInit:0,wonAuto:{},wonAdd:[],wonDel:[]});save();$('resetAll').textContent='Готово: всё обнулено';rstArm=0};
 
 /* ================= ПРОГРАММА ================= */
 function goProg(){const on=S.prog.filter(p=>p.on),nx=on.find(p=>!S.done[p.id]);
@@ -705,22 +708,32 @@ function placesUI(el,id,clock){let order=[],times={},t0=0,run=0;
  $('plR').onclick=()=>{order=[];times={};draw()};
  $('plA').onclick=()=>{if(!order.length)return;run=0;order.forEach((t,k)=>add(t,PLACE[k],bn(id)));
   let gifts=[];const w=(S.picks[id]||{})[order[0]]||[],pr=pz(id);if(w.length&&pr)gifts=[`${w.join(' и ')} — ${pr}`];else if(pr)gifts=[pr];else if(w.length)gifts=[w.join(' и ')];
+  if(w.length)winMark(w,bn(id));
   S.aw[id]=1;save();cel(order[0],'Побеждает команда',gifts);say('Побеждает команда '+S.teams[order[0]].n+'!');el.querySelector('.note').textContent='Очки начислены ✓'}}
 
+/* кто получил призы */
+function wonMap(){const m={};(S.toasted||[]).forEach(n=>m[n]='тост');Object.assign(m,S.wonAuto||{});
+ if(S.log.length){S.teams.map((t,i)=>({i,s:score(i)})).sort((a,b)=>b.s-a.s).slice(0,3).forEach((r,k)=>people(r.i).forEach(n=>{if(!m[n])m[n]=(k+1)+' место'}))}
+ (S.lotGot||[]).forEach(n=>m[n]='розыгрыш');(S.wonAdd||[]).forEach(n=>{if(!m[n])m[n]='вручную'});(S.wonDel||[]).forEach(n=>delete m[n]);return m}
+function winMark(names,why){S.wonAuto=S.wonAuto||{};names.forEach(n=>{if(n&&n!=='участник'){S.wonAuto[n]=why;S.wonDel=(S.wonDel||[]).filter(x=>x!==n)}});save()}
+function wonUI(){const box=$('wonEd');if(!box)return;const m=wonMap(),all=allPeople().map(x=>x.n);
+ box.innerHTML=all.map(n=>`<button class="btn sm ${m[n]?'ok':'ghost'}" data-wn="${esc(n)}">${m[n]?'✓ ':''}${esc(n)}${m[n]?` <small style="opacity:.8;font-weight:600">· ${esc(m[n])}</small>`:''}</button>`).join('');
+ box.querySelectorAll('[data-wn]').forEach(b=>b.onclick=()=>{const n=b.dataset.wn;S.wonAdd=(S.wonAdd||[]).filter(x=>x!==n);S.wonDel=(S.wonDel||[]).filter(x=>x!==n);
+  if(wonMap()[n]){S.wonDel.push(n);S.lotGot=(S.lotGot||[]).filter(x=>x!==n)}else S.wonAdd.push(n);save();SFX.tick();wonUI()})}
 const R={};
+R.disco=(id,el)=>{el.innerHTML=`<div class="stage"><div style="font-size:80px">🪩💃🕺</div><div class="say">Дискотека!</div><div id="bpl" style="margin:16px 0"></div></div>`;playerUI($('bpl'),MUSIC.brk)};
 R.video=(id,el)=>{el.innerHTML=`<div class="stage"><video id="vV" controls playsinline preload="metadata" style="width:100%;max-height:62vh;border-radius:18px;background:#000;display:none"></video><p class="hint" id="vH"></p><div class="ctl ${HOSTED_VIDEO?'hide':''}"><button class="btn ghost sm" id="vL">📂 Загрузить видео</button><input type="file" id="vF" accept="video/*" class="hide"></div></div>`;
  const v=$('vV'),set=src=>{v.src=src;v.style.display='block';$('vH').textContent=''},none=()=>{$('vH').textContent='Видео пока не загружено. Нажмите кнопку и выберите файл — он сохранится в этом браузере.'};
  v.onplay=()=>{libStop();stopAud();hush()};
  if(HOSTED_VIDEO)set(HOSTED_VIDEO);else mdo('readonly',s=>s.get('__video')).then(r=>{if(r&&$('vV'))set(URL.createObjectURL(r.blob));else none()}).catch(none);
  $('vL').onclick=()=>$('vF').click();$('vF').onchange=async e=>{const f=e.target.files[0];if(!f)return;set(URL.createObjectURL(f));try{await mdo('readwrite',s=>s.put({name:f.name,blob:f},'__video'))}catch(x){$('vH').textContent='Видео играет, но не сохранилось: после закрытия страницы выберите его снова.'}}};
 const LOTT=['Скажи комплимент соседу слева','Спой строчку любой новогодней песни','Изобрази бой курантов','Пожелай всем чего-нибудь на 2027 год','Покажи свой лучший танцевальный приём','Назови три вещи, за которые любишь «Софью»','Изобрази Деда Мороза, который потерял мешок','Скажи тост в одно предложение','Улыбнись так, будто тебе дали премию','Изобрази снежинку','Назови пять новогодних блюд за десять секунд','Помаши всем, как Снегурочка с ёлки'];
-R.lotto=(id,el)=>{if(!S.lotInit){S.lotGot=[...new Set(S.toasted||[])];S.lotInit=1;save()}const all=allPeople().map(x=>x.n);
- el.innerHTML=`<div class="stage"><div class="forwho" id="lW" style="font-size:clamp(40px,7vw,80px)">🎁</div><div class="say" id="lT">Кому достанется приз?</div><div class="ctl" style="margin:20px 0"><button class="btn" id="lGo" style="font-size:21px;padding:18px 34px">🎲 Кому приз?</button></div><p class="mut" id="lN"></p><p class="hint">Нажмите на имя, чтобы отметить, что человек уже получил приз (или снять отметку).</p><div class="ctl" id="lP"></div></div>`;
- const draw=()=>{const left=all.filter(n=>!S.lotGot.includes(n));$('lN').textContent=`Без приза: ${left.length} из ${all.length}`;$('lP').innerHTML=all.map(n=>`<button class="btn sm ghost" data-n="${esc(n)}" style="${S.lotGot.includes(n)?'opacity:.35;text-decoration:line-through':''}">${esc(n)}</button>`).join('');
-  $('lP').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=b.dataset.n;S.lotGot=S.lotGot.includes(n)?S.lotGot.filter(x=>x!==n):[...S.lotGot,n];save();SFX.tick();draw()})};draw();
- $('lGo').onclick=()=>{const P=all.filter(n=>!S.lotGot.includes(n));if(!P.length){$('lW').textContent='🎉';$('lT').textContent='Все получили призы!';say('Все получили призы! С Новым годом!');return}
+R.lotto=(id,el)=>{S.lotGot=S.lotGot||[];const all=allPeople().map(x=>x.n),pool=()=>{const m=wonMap();return all.filter(n=>!m[n])};
+ el.innerHTML=`<div class="stage"><div class="forwho" id="lW" style="font-size:clamp(40px,7vw,80px)">🎁</div><div class="say" id="lT">Кому достанется приз?</div><div class="ctl" style="margin:20px 0"><button class="btn" id="lGo" style="font-size:21px;padding:18px 34px">🎲 Кому приз?</button></div><p class="mut" id="lN"></p><p class="hint">Поправить, кто уже получил призы, можно в «⚙ Настройках».</p></div>`;
+ const cnt=()=>{$('lN').textContent=`Ещё без приза: ${pool().length}`};cnt();
+ $('lGo').onclick=()=>{const P=pool();if(!P.length){$('lW').textContent='🎉';$('lT').textContent='Все получили призы!';say('Все получили призы! С Новым годом!');return}
   const w=P[rnd(P.length)],task=LOTT[rnd(LOTT.length)];S.lotGot.push(w);save();$('lGo').disabled=true;$('lT').textContent='';
-  let k=0;const step=()=>{const e=$('lW');if(!e)return;if(k<18){e.textContent=P[rnd(P.length)];SFX.spin(k);k++;setTimeout(step,50+k*k*1.5)}else{e.textContent=w;$('lT').innerHTML='Чтобы забрать приз:<br>'+esc(task);$('lGo').disabled=false;SFX.fanfare();confetti();draw();say(w+'! Чтобы забрать приз: '+task)}};step()}};
+  let k=0;const step=()=>{const e=$('lW');if(!e)return;if(k<18){e.textContent=P[rnd(P.length)];SFX.spin(k);k++;setTimeout(step,50+k*k*1.5)}else{e.textContent=w;$('lT').innerHTML='Чтобы забрать приз:<br>'+esc(task);$('lGo').disabled=false;SFX.fanfare();confetti();cnt();say(w+'! Чтобы забрать приз: '+task)}};step()}};
 /* — предсказания — */
 const INTRO='Дорогие друзья! Рады приветствовать вас на корпоративе коррекционно-развивающего центра «Софья»! Кажется, к нам уже идут долгожданные гости. Давайте встретим их бурными аплодисментами!';
 let introT=[];
@@ -796,7 +809,7 @@ R.dance=(id,el)=>{const SEC=15,TOT=90;
 
 /* — крокодил — */
 R.croc=(id,el)=>{const T=S.teams.length,RN=2;
- const s1=()=>{el.innerHTML='';pickUI(el,id,1,{noRe:true,next:'🐊 Играем',onNext:()=>turn(0)})};
+ const s1=()=>{el.innerHTML='';pickUI(el,id,1,{noRe:true,next:'🐊 Играем',onNext:()=>{winMark(Object.values(S.picks[id]||{}).flat(),'крокодил');turn(0)}})};
  const turn=n=>{if(n>=T*RN){el.innerHTML='<div class="stage"><div style="font-size:70px">🐊</div><div class="say">Крокодил окончен!</div><p class="hint">Нажмите «Готово — к программе».</p></div>';SFX.fanfare();return}
   const k=n%T,r=Math.floor(n/T)+1,t=S.teams[k],who=((S.picks[id]||{})[k]||['участник']).join(', ');
   el.innerHTML=`<div class="stage" style="--c:${t.c}"><span class="step">Круг ${r} из ${RN} · показывает ${k+1} из ${T} · слово № ${n+1}</span><div class="forwho" style="font-size:clamp(34px,6vw,64px);margin-top:14px">${esc(who)}</div><div class="say">${esc(t.e)} ${esc(t.n)}</div>
@@ -853,9 +866,9 @@ function drawRound(first){clearInterval(rTimer);rTimer=null;stopMel();qbgStop();
  if(!N){body='<p class="hint">Нет вопросов — добавьте в настройках.</p>'}
  else if(st.ph==='q'){const q=Q[st.i];
   body=`<span class="step">Вопрос ${st.i+1} из ${N}</span><div class="say">${esc(q.p)}</div>${q.t==='emoji'?`<div class="emoji">${q.e}</div>`:''}${q.t==='choice'?`<div class="opts">${q.o.map((o,i)=>`<div class="opt"><span class="k">${'АБВГ'[i]}</span>${esc(o)}</div>`).join('')}</div>`:''}${q.t==='mel'?`<button class="btn ghost" id="play" style="font-size:24px;padding:20px 34px">▶ Слушать</button>`:''}`;
-  foot=`<div class="ctl"><button class="btn ghost sm" id="rP" ${st.i?'':'disabled'}>←</button><button class="btn ghost" id="tbtn">⏱ <span class="timer" id="tval">1:00</span></button>${st.i<N-1?`<button class="btn" id="rN">Следующий вопрос →</button>`:`<button class="btn" id="rA">📝 Сдаём листочки → ответы</button>`}</div>`}
+  foot=`<div class="ctl"><button class="btn ghost sm" id="rP" ${st.i?'':'disabled'}>←</button><button class="btn ghost" id="tbtn">⏱ <span class="timer" id="tval">0:30</span></button>${st.i<N-1?`<button class="btn" id="rN">Следующий вопрос →</button>`:`<button class="btn" id="rA">📝 Сдаём листочки → ответы</button>`}</div>`}
  else if(st.ph==='a'){const q=Q[st.i],a=q.t==='choice'?q.o[q.c]:q.a;
-  body=`<span class="step">Ответ ${st.i+1} из ${N}</span><div class="mut" style="font-size:clamp(18px,2.4vw,24px);font-weight:800;max-width:900px">${esc(q.p)}</div>${q.t==='emoji'?`<div class="emoji" style="font-size:clamp(44px,8vw,80px)">${q.e}</div>`:''}${q.t==='mel'?`<button class="btn ghost sm" id="play">▶ Ещё раз</button>`:''}<div class="ans"><div class="a">${esc(a)}</div>${q.x?`<div class="x">${esc(q.x)}</div>`:''}</div>`;
+  body=`<span class="step">Ответ ${st.i+1} из ${N}</span><div class="mut" style="font-size:clamp(18px,2.4vw,24px);font-weight:800;max-width:900px">${esc(q.p)}</div>${q.t==='emoji'?`<div class="emoji" style="font-size:clamp(44px,8vw,80px)">${q.e}</div>`:''}${q.t==='mel'?`<button class="btn ghost sm" id="play">▶ Ещё раз</button>`:''}<div class="ans"><div class="a">${esc(a)}</div>${q.x?`<div class="x">${esc(q.x)}</div>`:''}</div>${rid==='who'?`<div class="ctl" style="margin-top:14px"><button class="btn sm ${(S.wonAuto||{})[a]?'ok':'ghost'}" id="wGot">${(S.wonAuto||{})[a]?'✓ Угадали — приз '+esc(a):'🎁 Кто-то угадал — приз '+esc(a)}</button></div>`:''}`;
   foot=`<div class="ctl"><button class="btn ghost sm" id="rP" ${st.i?'':'disabled'}>←</button>${st.i<N-1?`<button class="btn" id="rN">Следующий ответ →</button>`:`<button class="btn" id="rS">🧮 Подсчитать очки</button>`}</div>`}
  else{st.cnt=st.cnt||S.teams.map(()=>0);
   body=`<span class="step">Сколько верных ответов у каждой команды?</span>${S.teams.map((t,i)=>`<div class="cnt" style="--c:${t.c}"><div><b>${esc(t.e)} ${esc(t.n)}</b><small>+${(st.cnt[i]||0)*10} очков</small></div><div class="sp"><button data-m="${i}" aria-label="Меньше">−</button><span>${st.cnt[i]||0}</span><button data-p="${i}" aria-label="Больше">+</button></div></div>`).join('')}`;
@@ -866,6 +879,7 @@ function drawRound(first){clearInterval(rTimer);rTimer=null;stopMel();qbgStop();
  if($('rDone'))$('rDone').onclick=()=>{S.done[from]=1;save();SFX.yes();goProg()};
  if(!N)return;
  const q=Q[st.i];if($('play'))$('play').onclick=()=>playMel(q.m);
+ if($('wGot'))$('wGot').onclick=()=>{S.wonAuto=S.wonAuto||{};if(S.wonAuto[q.a])delete S.wonAuto[q.a];else{S.wonAuto[q.a]='о ком речь';S.wonDel=(S.wonDel||[]).filter(x=>x!==q.a)}save();SFX.tick();drawRound()};
  const pre=first?(from==='quiz'?`Раунд «${m.n}». `:''):'';
  if(st.ph==='q'&&q.t!=='mel'){const qi=st.i,txt=q.p+(q.t==='choice'?' Варианты: '+q.o.join('; ')+'.':''),go2=()=>{if(!(RV.rid===rid&&!$('rv').classList.contains('hide')&&S.rd[rid].ph==='q'&&S.rd[rid].i===qi))return;SFX.ding();setTimeout(()=>{if(RV.rid===rid&&!$('rv').classList.contains('hide')&&S.rd[rid].ph==='q'&&S.rd[rid].i===qi)say(txt,()=>{if(RV.rid===rid&&!$('rv').classList.contains('hide')&&S.rd[rid].ph==='q'&&S.rd[rid].i===qi)startT()})},900)};if(pre)say(pre,go2);else go2()}
  if(st.ph==='q'&&q.t==='mel'&&first)say(pre);
@@ -875,7 +889,7 @@ function drawRound(first){clearInterval(rTimer);rTimer=null;stopMel();qbgStop();
  if($('rA'))$('rA').onclick=()=>{SFX.drum();go('a',0)};
  if($('rS'))$('rS').onclick=()=>go('s',0);
  if($('rBackA'))$('rBackA').onclick=()=>go('a',N-1);
- const TS=60,tf=l=>Math.floor(l/60)+':'+String(l%60).padStart(2,'0');
+ const TS=30,tf=l=>Math.floor(l/60)+':'+String(l%60).padStart(2,'0');
  const startT=()=>{const e0=$('tval');if(!e0||rTimer)return;let l=TS;if(q.t!=='mel')qbgStart();e0.textContent=tf(l);rTimer=setInterval(()=>{l--;const e=$('tval');if(!e){clearInterval(rTimer);rTimer=null;return}e.textContent=tf(l);if(l<=5)e.classList.add('low');if(l>0){SFX.tk(l)}else{clearInterval(rTimer);rTimer=null;qbgStop();SFX.buzz();setTimeout(()=>say('Время вышло!'),700)}},1000)};
  if($('tbtn'))$('tbtn').onclick=()=>{if(rTimer){clearInterval(rTimer);rTimer=null;qbgStop();$('tval').textContent=tf(TS);$('tval').classList.remove('low');return}startT()};
  $('rv').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=+b.dataset.m;st.cnt[i]=Math.max(0,(st.cnt[i]||0)-1);save();SFX.tick();drawRound()});
