@@ -88,7 +88,6 @@ details.spoil summary{cursor:pointer;font-weight:900;font-size:19px;padding:6px 
   <div class="panel"><h2>Команды</h2><div id="teamsEd"></div>
     <div class="ctl" style="justify-content:flex-start;margin-top:10px"><button class="btn ghost sm" id="addTeam">＋ Команда</button></div></div>
   <div class="panel"><h2>Участники</h2><p class="mut">По одному имени в строке. Игра будет случайно вызывать людей на конкурсы и тосты так, чтобы поучаствовали все.</p><div class="ppl" id="pplEd"></div></div>
-  <div class="panel"><h2>Призы командам за места</h2><div id="prizesEd"></div></div>
   
   <div class="panel"><details class="spoil"><summary>🙈 Вопросы и списки (не открывайте, если сами играете)</summary>
     <div class="lab">Предсказания <small>— строка: предсказание | подарок</small></div><textarea data-k="pred" style="min-height:220px"></textarea>
@@ -119,7 +118,10 @@ details.spoil summary{cursor:pointer;font-weight:900;font-size:19px;padding:6px 
 <section id="host" class="wrap hide">
   <div class="ctl" style="justify-content:flex-start"><button class="btn ghost sm" id="hostBack">← К программе</button></div>
   <h1 style="margin:10px 0">📋 Для ведущего</h1>
-  <div class="panel"><h2>🎁 Призы</h2><p class="mut">По одному в строке. Можно писать, за какой конкурс.</p><textarea id="hostPrz" rows="12" style="width:100%"></textarea></div>
+  <div class="panel"><h2>🎁 Призы</h2><p class="mut">По одному в строке. Можно писать, за какой конкурс.</p><textarea id="hostPrz" rows="16" style="width:100%"></textarea></div>
+  <div class="panel"><h2>🏆 Призы командам за места</h2><p class="mut">Показываются на экране награждения.</p><div id="prizesEd"></div></div>
+  <div class="panel"><h2>🐊 Слова для крокодила</h2><p class="mut">Говорите показывающему по порядку: круг 1 — слова 1–5, круг 2 — 6–10, остальные — запасные. Править — в настройках.</p><ol id="hostCroc" style="font-size:20px;font-weight:800;line-height:1.7;margin:0;padding-left:34px"></ol></div>
+  <div class="panel"><details class="spoil"><summary>🙈 Угадай мелодию — ответы (не открывайте, если играете сами)</summary><ol id="hostMel" style="font-size:18px;line-height:1.7;padding-left:30px"></ol></details></div>
   <div class="panel"><h2>🔮 Предсказания и подарки</h2><p class="mut">✓ — уже выпало (и кому). Править текст и подарки — в настройках.</p><div id="hostPred"></div></div>
 </section>
 <section id="mus" class="wrap hide">
@@ -269,21 +271,22 @@ const BL={
  brk1:{t:'break',e:'💃',n:'Танцпол и перекур',min:15,v:'Объявляется перерыв! Танцпол открыт. Мы позовём вас звонком.'},
  melody:{t:'round',e:'🎼',n:'Угадай мелодию',min:8,round:'mel',v:'Угадай мелодию! Слушайте внимательно и записывайте на листочке название каждой мелодии.',d:'Звучит мелодия — команды пишут на листочке название. После последней мелодии листочки сдают, на экране открываются ответы. Верный ответ — 10 очков.'},
  p1:{t:'perf',team:1,min:5},
- hands:{t:'race',e:'🍊',n:'Не мои руки',min:7,clock:true,pick:2,prize:'Сладкий приз каждому из пары',v:'Конкурс «Не мои руки»! От каждой команды выходит пара. Один прячет руки за спину, второй встаёт сзади и своими руками чистит мандарин и кормит партнёра. Кто быстрее съест мандарин — победил!',d:'Игра выбирает пару от каждой команды. Один прячет руки за спину, второй садится сзади и своими руками чистит мандарин и кормит партнёра. Нажимайте на команду, как только мандарин съеден.'},
+ hands:{t:'race',e:'🍊',n:'Не мои руки',min:7,clock:true,pick:2,prize:'2 мандариновых пива',v:'Конкурс «Не мои руки»! От каждой команды выходит пара. Один прячет руки за спину, второй встаёт сзади и своими руками чистит мандарин и кормит партнёра. Кто быстрее съест мандарин — победил!',d:'Игра выбирает пару от каждой команды. Один прячет руки за спину, второй садится сзади и своими руками чистит мандарин и кормит партнёра. Нажимайте на команду, как только мандарин съеден.'},
  toast2:{t:'toast',e:'🥂',n:'Тост',min:5,tt:1,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
  quiz2:{t:'quiz',e:'❓',n:'Квиз · часть 2',min:25,rounds:['ny','emoji','food','animals'],v:'Вторая часть квиза! Правила те же: пять вопросов в раунде, ответы пишем на листочке, потом сдаём и проверяем.',d:'Правила те же: 5 вопросов, листочки, потом ответы и подсчёт.'},
  p0:{t:'perf',team:0,min:5},
- dance:{t:'dance',e:'🕺',n:'Повтори танец',min:8,pick:1,v:'Танцевальный конкурс! От каждой команды выходит один человек. На экране будут появляться задания — изображайте их в танце. Победителя выберет зал аплодисментами!',d:'Игра выбирает по одному человеку от команды. Нажмите «Играем»: полторы минуты под музыку на экране меняются задания, все танцуют одновременно. Потом откроется экран начисления очков — победителя выбирает зал.'},
+ dance:{t:'dance',e:'🕺',n:'Повтори танец',min:8,pick:1,v:'Танцевальный конкурс! От каждой команды выходит один человек. На экране будут появляться задания — изображайте их в танце. Победителя выберет зал аплодисментами!',d:'Игра выбирает по одному человеку от команды. Нажмите «Играем»: полторы минуты меняются задания: голос называет задание, и сразу играет музыка, все танцуют одновременно. Потом откроется экран начисления очков — победителя выбирает зал.'},
  brk2:{t:'break',e:'💃',n:'Танцпол и перекур',min:15,v:'Объявляется перерыв! Танцпол открыт. Мы позовём вас звонком.'},
  p2:{t:'perf',team:2,min:5},
  toast4:{t:'toast',e:'🥂',n:'Тост',min:5,tt:3,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
  toast3:{t:'toast',e:'🥂',n:'Тост',min:5,tt:2,d:'Игра выбирает человека из команды, он произносит тост. Команда получает +5 очков.'},
- croc:{t:'croc',e:'🐊',n:'Новогодний крокодил',min:8,v:'Новогодний крокодил! От каждой команды выходит один человек и без слов показывает загаданное слово. Команда, которая угадала, получает двадцать очков!',d:'Игра выбирает показывающего от каждой команды. Потом по очереди: ведущий смотрит слово на экране и говорит его показывающему на ухо, запускает минуту, затем отмечает, какие команды угадали (+20).'},
- tree:{t:'tree',e:'🎀',n:'Наряди ёлку',min:7,v:'Конкурс «Наряди ёлку»! Каждая команда за три минуты превращает своего участника в новогоднюю ёлку. Победителя выберет зал аплодисментами!',d:'Каждая команда за 3 минуты превращает одного участника в ёлку: мишура, дождик, шарики, салфетки. Победителя выбирает зал.'},
+ croc:{t:'croc',e:'🐊',n:'Новогодний крокодил',min:14,v:'Новогодний крокодил! От каждой команды выходит один человек и без слов показывает загаданное слово. Будет два круга: каждый покажет по два слова. Команда, которая угадала, получает двадцать очков!',d:'Игра выбирает показывающего от каждой команды. Два круга: те же люди показывают по второму слову. Ведущий берёт слово по номеру из «Для ведущего», говорит его показывающему на ухо, запускает минуту и отмечает, какие команды угадали (+20).'},
+ video:{t:'video',e:'🎬',n:'Видео',min:5,d:'Нажмите ▶ на видео. На весь экран — кнопка в углу видео.'},
+ lotto:{t:'lotto',e:'🎁',n:'Розыгрыш оставшихся призов',min:10,v:'А теперь — розыгрыш оставшихся призов! Их получат те, кто сегодня ещё остался без подарка.',d:'Серые имена — уже получили приз (тосты отмечены сами). Перед розыгрышем отметьте, кто ещё получил призы. Игра выбирает случайного человека и шуточное задание: выполнил — забирает любой приз из оставшихся.'},
  final:{t:'final',e:'🏆',n:'Награждение',min:10,v:'Настало время подвести итоги нашей большой новогодней игры!',d:'Объявляйте места с последнего.'}
 };
 const PERF_D='Команда показывает свой номер. Жюри ставит от 1 до 5 звёзд, каждая звезда — 10 очков. За овации зала +5.';
-const ORDER=['intro','pred','quiz1','p3','toast1','who','puzzle','brk1','melody','p1','toast2','hands','quiz2','p0','toast3','dance','brk2','p2','toast4','croc','p4','toast5','tree','final'];
+const ORDER=['intro','pred','video','quiz1','p3','toast1','who','puzzle','brk1','melody','p1','toast2','hands','quiz2','p0','toast3','croc','brk2','p2','toast4','dance','p4','toast5','final','lotto'];
 const MOVES=[['🌭','Танец сосисок'],['🐧','Замёрзший пингвин'],['💡','Мигающая гирлянда'],['👠','Снегурочка на каблуках по гололёду'],['🍮','Дрожащий холодец'],['🍊','Мандарин, который не даёт себя почистить'],['🎅','Дед Мороз потерял мешок с подарками'],['🥗','Оливье в тазике'],['🤖','Робот-пылесос застрял под диваном'],['🍾','Шампанское, которое вот-вот откроется'],['⛄','Тающий снеговик'],['🐔','Курица на дискотеке'],['⏰','Опаздываю на работу 1 января'],['🎄','Ёлка, которую наряжают'],['🦢','Лебедь, но в валенках'],['🏃‍♀️','Бег за последней скидкой'],['🐟','Селёдка под шубой'],['🥶','Ждём автобус в −30'],['🛁','Ипполит в пальто под душем'],['🧚','Фея, у которой сел телефон'],['💃','Звезда дискотеки 80-х'],['🦆','Утка, которая очень спешит'],['😴','Утро 1 января']];
 
 /* ================= ВОПРОСЫ (пример, заменим) ================= */
@@ -350,48 +353,45 @@ mel:{n:'Угадай мелодию',i:'🎼',c:'#b79bff',q:[
  {t:'mel',p:'Мелодия № 5',m:[['G4',.45],['r',.08],['D4',.22],['G4',.45],['r',.08],['D4',.22],['G4',.2],['D4',.2],['G4',.2],['B4',.2],['D5',.8],['r',.2],['C5',.45],['r',.08],['A4',.22],['C5',.45],['r',.08],['A4',.22],['C5',.2],['A4',.2],['F#4',.2],['A4',.2],['D4',.8]],a:'Моцарт, «Маленькая ночная серенада»',x:'Моцарт написал её в 1787 году, а напечатали её только в 1827-м.'}]}
 };
 const DEFDATA={
-prizes:`Сертификат (вид 1) — 3 шт.
-Сертификат (вид 2) — 3 шт.
-Календарь — 6 шт.
-Свеча — 4 шт.
-Футболка — 2 шт.
-Набор 1
-Набор 2`,
-pred:`Зарплата вырастет так, что кошелёк перестанет закрываться | Шоколадные монеты
-Тебя ждёт много путешествий: на работу и обратно, зато каждый день! | Магнитик с пальмой
-В новом году ты будешь сиять так, что коллеги начнут щуриться | Бальзам для губ с блёстками
-Тебя ждёт горячий роман… с горячим напитком | Пакетик чая или кофе
-В этом году найдутся ключи, второй носок и смысл жизни | Носки
+prizes:`ПРЕДСКАЗАНИЯ — подарок каждому (список ниже), 28 шт.
+ТОСТЫ — свеча каждому, кто говорит тост: 5 шт.
+УГАДАЙ, О КОМ РЕЧЬ — сертификат «Магнит» 300 ₽ тому, о ком угадали факт: 5 шт.
+НЕ МОИ РУКИ — мандариновое пиво победившей паре: 2 шт.
+ПОВТОРИ ТАНЕЦ — футболка победителю: 1 шт.; глинтвейн — утешительный
+КРОКОДИЛ — сертификат Wildberries 500 ₽: 5 шт.
+ПАЗЛЫ, КВИЗ, УГАДАЙ МЕЛОДИЮ — без призов
+1 МЕСТО — календари: 7 шт.
+2 МЕСТО — новогодние мешочки (мандарины, конфеты, имитированная икра, бенгальские огни): 7 шт.
+3 МЕСТО — утешительные (шоколадки или кружки): 7 шт.
+РОЗЫГРЫШ В КОНЦЕ — всё, что осталось`,
+pred:`Зарплата вырастет так, что кошелёк перестанет закрываться | Шоколадная монета
+Тебя ждёт много путешествий: на работу и обратно, зато каждый день! | Дубайский шоколад или что-то для путешествий
+В новом году ты будешь сиять так, что коллеги начнут щуриться | Что-то блестящее
+Тебя ждёт горячий роман… с горячим напитком | Кофе
 Тебя будут хвалить так часто, что придётся завести блокнот для комплиментов | Блокнот
-Девиз твоего года: «Спокойствие, только спокойствие» | Игрушка-антистресс
-Сила воли станет железной: ты съешь всего один кусок торта (но это не точно) | Пирожное
-Год принесёт много сладких моментов и пару лишних килограммов. Оно того стоит! | Конфеты
-Тебя ждёт денежный дождь. Начнётся с мелочи | Монетка на удачу в мешочке
-Энергии будет столько, что ты начнёшь заряжать ею всех вокруг | Батарейки
+Девиз твоего года: «Спокойствие, только спокойствие» | Антистресс
+Год принесёт много сладких моментов и пару лишних килограммов. Оно того стоит! | Сладость
+Энергии будет столько, что ты начнёшь заряжать ею всех вокруг | Энергетик
 Все твои желания сбудутся. Начни с маленького и загадай прямо сейчас | Бенгальский огонь
-Тебя ждёт тёплый год во всех смыслах | Тёплые носки
-Удача будет ходить за тобой по пятам. Только не оборачивайся резко, а то спугнёшь | Брелок-подкова
+Тебя ждёт тёплый год во всех смыслах | Носки
 Летом тебя ждёт море. Ну или хотя бы ванна с пеной | Бомбочка для ванны
-Весь год ты будешь выглядеть на миллион. Долларов! | Сувенирная купюра «миллион»
-У тебя появится новое хобби, и ты не бросишь его до самого марта | Раскраска-антистресс
-Каждый понедельник в 2027 году будет ощущаться как пятница | Пакетик чая с печеньем
-В 2027 году ты научишься выключать ноутбук вовремя и не открывать рабочую почту по выходным | Табличка на дверь «Не беспокоить»
-Звёзды обещают тебе повышение… настроения! | Хлопушка
-Твоя буква «Р» станет такой раскатистой, что тигры позавидуют | Леденец-петушок
-Все дети будут слушаться тебя с первого раза. Свои — хотя бы со второго | Свисток
+У тебя появится новое хобби, и ты не бросишь его до самого марта | Раскраска-антистресс или что-то для хобби
+Каждый понедельник в 2027 году будет ощущаться как пятница | Мини-бутылочка алкоголя
+Звёзды обещают тебе повышение… настроения! | Хлопушка или что-то для настроения (можно сладкое)
+Твоя буква «Р» станет такой раскатистой, что тигры позавидуют | Что-то с тигром
+Все дети будут слушаться тебя с первого раза. Свои — хотя бы со второго | Свисток, что-то детское или сладкое
 Тебя будут встречать с такой радостью, будто ты Дед Мороз с мешком подарков | Шоколадный Дед Мороз
-Тебя ждёт столько объятий, что придётся записываться в очередь | Маленькая мягкая игрушка
+Тебя ждёт столько объятий, что придётся записываться в очередь | Блокнот
 В новом году у тебя наконец появится время для себя. Целых пять минут в день! | Тканевая маска для лица
 Тебя ждёт настоящее чудо: дома все начнут убирать за собой сами | Губка для посуды
-Жизнь будет как мёд: сладкой, тёплой и чуть-чуть липкой | Баночка мёда
-Цветы на твоём подоконнике будут цвести, даже если ты забудешь их полить | Маленький кактус
-Год будет как оливье: всего много, всё вперемешку, и всё равно вкусно | Маленькая баночка горошка
+Жизнь будет как мёд: сладкой, тёплой и чуть-чуть липкой | Мёд
+Цветы на твоём подоконнике будут цвести, даже если ты забудешь их полить | Цветочек
+Год будет как оливье: всего много, всё вперемешку, и всё равно вкусно | Баночка горошка
 Жизнь будет как мандарин: яркой, сочной и без косточек | Мандарин
-Год будет как шампанское: искристым, лёгким и немного ударит в голову | Детское шампанское
-Год будет как «Наполеон»: многослойным, сладким и с хрустящими моментами | Вафли
-Счастья будет как мыльных пузырей: лёгкого, переливающегося и очень много | Мыльные пузыри
-Удача будет как кошка: сама придёт, уляжется рядом и замурлычет | Брелок-котик
-Жизнь будет как горячий пирожок: румяной, ароматной и с вкусной начинкой | Пирожок или булочка`,
+Год будет как шампанское: искристым, лёгким и немного ударит в голову | Таблетки от похмелья или энтеросгель
+Год будет как «Наполеон»: многослойным, сладким и с хрустящими моментами | Торт «Наполеон» или вафли
+Удача будет как кошка: сама придёт, уляжется рядом и замурлычет | Что-то с кошкой
+Жизнь будет как горячий пирожок: румяной, ароматной и с вкусной начинкой | Булочка`,
 facts:`Ест пряники с чесноком — и уверена, что это вкусно | Аня Б.
 Занималась необычным видом спорта и тренировалась у олимпийского чемпиона | Мадина
 Чуть не выпала с моста влюблённых, но чудом спаслась, зацепившись челюстью за ограждение | Полина
@@ -413,7 +413,11 @@ croc:`Снегурочка
 Лепить пельмени
 Дед Мороз застрял в трубе
 Подарок под ёлкой
-Обращение президента`,
+Обращение президента
+Снеговик
+Мандарин
+Ёлочная игрушка
+Новогодний корпоратив`,
 pool:`Приз 1
 Приз 2
 Приз 3
@@ -452,7 +456,8 @@ if(S&&!(S.teamsV>=3)){const M={'Спорт':{'Соня':'Соня К.','Лена
 if(S&&!(S.teamsV>=4)){(S.teams||[]).forEach(t=>{let L=lines(t.p);if(t.n==='Администрация')L=L.map(x=>x==='Аня'?'Аня Ч.':x);if(t.n==='Учителя'&&!L.includes('Галя Го.'))L.splice(1,0,'Галя Го.');t.p=L.join('\n')});S.teamsV=4}
 if(S&&S.factsV===2){S.data.facts=DEFDATA.facts;S.factsV=3}
 if(S&&!(S.factsV>=2)){S.data.facts=DEFDATA.facts;S.rd.who=undefined;delete S.rd.who;if(S.data.prizes===undefined)S.data.prizes=DEFDATA.prizes;S.factsV=3;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-if(S&&S.predV!==3){S.data=S.data||{};S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predV=3}
+if(S&&!(S.prizesV>=2)){S.data.prizes=DEFDATA.prizes;S.data.croc=DEFDATA.croc;if(!(S.places||[]).some(Boolean))S.places=['Календари — каждому в команде','Новогодние мешочки — каждому в команде','Утешительные призы — каждому в команде','',''];S.prizesV=2}
+if(S&&S.predV!==4){S.data=S.data||{};S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=4}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const score=i=>S.log.reduce((a,l)=>a+(l.t===i?l.p:0),0);
 function add(t,p,lbl){S.log.push({t,p,lbl});save();renderBar()}
@@ -524,16 +529,18 @@ const TRK={"imaelangelbadtimes":["Imael Angel — Bad Times",0,0,1],
  "alexferraribarabaraberebereriodejaneiroremix":["Alex Ferrari — Bara Bara Bere Bere",32,0,0.82]};
 /* песни, лежащие рядом с игрой: [ключ, файл]; заполнено только в закрытой копии в Claude */
 const HOSTED=[];
+const HOSTED_VIDEO='';
 const OWN={n:'Новый год в Софье',f:'music/novyi-god-v-sofie.mp3',v:1,k:''};
-const MUSIC={lib:[OWN],brk:[],dance:[]};let USR=[];
+const MUSIC={lib:[OWN],brk:[],dance:[],quiz:[]};
+const QDEF=['franksinatraletitsnowletitsnow','дилижансновогодняя','маринадевятовакабынебылозимы'];let USR=[];
 const tkey=f=>f.normalize('NFC').toLowerCase().replace(/\.[a-z0-9]{2,4}$/,'').replace(/\[audiovk\.com\]/g,'').replace(/^\s*\d+\s*-\s*/,'').replace(/\s\(\d+\)\s*$/,'').replace(/[^\p{L}\p{N}]/gu,'');
 const tname=f=>f.normalize('NFC').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/\[audiovk\.com\]/ig,'').replace(/^\s*\d+\s*-\s*/,'').trim();
 let MDBp=null;function mdb(){return MDBp||(MDBp=new Promise((ok,no)=>{const r=indexedDB.open('sofia-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
 const mdo=(m,f)=>mdb().then(d=>new Promise((ok,no)=>{const t=d.transaction('t',m),q=f(t.objectStore('t'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
-function musAdd(k,name,blob,url){const o=USR.find(t=>t.k===k);if(o){URL.revokeObjectURL(o.f);USR=USR.filter(t=>t!==o)}const m=TRK[k];USR.push({k,n:m?m[0]:tname(name),f:url||URL.createObjectURL(blob),v:m?m[3]:.7,o:m?m[1]:500,b0:m?!!m[1]:true,d0:m?!!m[2]:false})}
+function musAdd(k,name,blob,url){const o=USR.find(t=>t.k===k);if(o){URL.revokeObjectURL(o.f);USR=USR.filter(t=>t!==o)}const m=TRK[k];USR.push({k,n:m?m[0]:tname(name),f:url||URL.createObjectURL(blob),v:m?m[3]:.7,o:m?m[1]:500,b0:m?!!m[1]:true,d0:m?!!m[2]:false,q0:QDEF.includes(k)})}
 function musBuild(){S.mus=S.mus||{};const cur=LIBi>=0?MUSIC.lib[LIBi]?.k:null;USR.sort((a,b)=>(a.o||999)-(b.o||999)||a.n.localeCompare(b.n,'ru'));
- USR.forEach(t=>{const u=S.mus[t.k]||{};t.b=u.b??t.b0;t.d=u.d??t.d0});MUSIC.lib=[OWN,...USR];MUSIC.brk=USR.filter(t=>t.b);MUSIC.dance=USR.filter(t=>t.d);if(cur!==null)LIBi=MUSIC.lib.findIndex(t=>t.k===cur)}
-async function musInit(){HOSTED.forEach(([k,f])=>{if(!S.mus?.[k]?.x)musAdd(k,k,null,f)});if(HOSTED.length){musBuild();libUI();$('musSt').textContent='Песни уже в игре, загружать их не нужно. Кнопка — чтобы добавить новые.'}try{const [K,V]=[await mdo('readonly',s=>s.getAllKeys()),await mdo('readonly',s=>s.getAll())];K.forEach((k,i)=>musAdd(k,V[i].name,V[i].blob));musBuild();libUI();const b=$('bpl');if(b&&!AUD)playerUI(b,MUSIC.brk)}catch(e){}}
+ USR.forEach(t=>{const u=S.mus[t.k]||{};t.b=u.b??t.b0;t.d=u.d??t.d0;t.q=u.q??t.q0});MUSIC.lib=[OWN,...USR];MUSIC.brk=USR.filter(t=>t.b);MUSIC.dance=USR.filter(t=>t.d);MUSIC.quiz=USR.filter(t=>t.q);if(cur!==null)LIBi=MUSIC.lib.findIndex(t=>t.k===cur)}
+async function musInit(){HOSTED.forEach(([k,f])=>{if(!S.mus?.[k]?.x)musAdd(k,k,null,f)});if(HOSTED.length){musBuild();libUI();$('musSt').textContent='Песни уже в игре, загружать их не нужно. Кнопка — чтобы добавить новые.'}try{const [K,V]=[await mdo('readonly',s=>s.getAllKeys()),await mdo('readonly',s=>s.getAll())];K.forEach((k,i)=>{if(!String(k).startsWith('__'))musAdd(k,V[i].name,V[i].blob)});musBuild();libUI();const b=$('bpl');if(b&&!AUD)playerUI(b,MUSIC.brk)}catch(e){}}
 async function musLoad(files){const A=[...files].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(f.name)),st=$('musSt');if(!A.length){st.textContent='Здесь нет песен. Распакуйте архив и выберите сами файлы mp3.';return}
  let bad=0;try{navigator.storage?.persist?.()}catch(e){}
  for(let i=0;i<A.length;i++){st.textContent=`Загружаю ${i+1} из ${A.length}…`;const k=tkey(A[i].name)||'f'+A[i].size;
@@ -544,6 +551,8 @@ async function musLoad(files){const A=[...files].filter(f=>/^audio\//.test(f.typ
  musBuild();libUI();st.textContent=bad?`Песни добавлены, но ${bad} не сохранились в браузере: после закрытия страницы их нужно будет выбрать снова.`:`Готово! Песен загружено: ${A.length}. Они сохранены в этом браузере.`}
 async function musDel(k){if(LIB&&MUSIC.lib[LIBi]?.k===k)libStop();const o=USR.find(t=>t.k===k);if(!o)return;URL.revokeObjectURL(o.f);USR=USR.filter(t=>t!==o);S.mus[k]={...S.mus[k],x:1};save();musBuild();libUI();try{await mdo('readwrite',s=>s.delete(k))}catch(e){}}
 function mkAud(t){const a=new Audio(t.f);a.v0=t.v;a.volume=t.v;return a}
+let QB=null;function qbgStop(){if(QB){const a=QB;QB=null;let v=a.volume;const f=setInterval(()=>{v-=.03;if(v<=0){clearInterval(f);a.pause()}else a.volume=v},60)}}
+function qbgStart(){qbgStop();if(LIB&&!LIB.paused)return;const L=MUSIC.quiz.length?MUSIC.quiz:MUSIC.brk;if(!L.length)return;const a=QB=mkAud(L[rnd(L.length)]);a.v0=a.volume=a.v0*.3;a.loop=true;a.addEventListener('loadedmetadata',()=>{if(isFinite(a.duration))a.currentTime=a.duration*(.1+Math.random()*.4)},{once:true});a.play().catch(()=>{})}
 const duck=on=>[AUD,LIB].forEach(a=>{if(a)a.volume=a.v0*(on?.25:1)});
 let AUD=null;function stopAud(){if(AUD){try{AUD.onended=null;AUD.pause()}catch(e){}AUD=null}}
 function playerUI(box,tr){const N=tr.length;let i=Math.max(0,tr.findIndex(t=>t.k===S.brkK)),err=0;
@@ -607,7 +616,7 @@ function adjust(i){SFX.click();const t=S.teams[i];const last=[...S.log].reverse(
 
 /* ================= НАВИГАЦИЯ ================= */
 let TIM=[];const every=(f,ms)=>{const id=setInterval(f,ms);TIM.push(id);return id};
-function show(id){stopMel();hush();stopAud();if(typeof introT!=='undefined'){introT.forEach(clearTimeout);introT=[]}$('snow').style.display=(id==='prog'||id==='setup'||id==='host'||id==='mus')?'block':'none';TIM.forEach(clearInterval);TIM=[];
+function show(id){stopMel();hush();stopAud();qbgStop();if(typeof introT!=='undefined'){introT.forEach(clearTimeout);introT=[]}$('snow').style.display=(id==='prog'||id==='setup'||id==='host'||id==='mus')?'block':'none';TIM.forEach(clearInterval);TIM=[];
  ['setup','prog','blk','quiz','rv','host','mus'].forEach(x=>$(x).classList.toggle('hide',x!==id));$('bar').classList.toggle('hide',id==='setup');renderBar();window.scrollTo(0,0)}
 
 /* ================= НАСТРОЙКИ ================= */
@@ -621,14 +630,11 @@ function renderSetup(){
  $('addTeam').disabled=S.teams.length>=6;
  $('pplEd').innerHTML=S.teams.map((t,i)=>`<div><label id="pl${i}" style="color:${t.c}">${esc(t.n)}</label><textarea data-pp="${i}" placeholder="Имя Фамилия"></textarea></div>`).join('');
  $('pplEd').querySelectorAll('[data-pp]').forEach(x=>{x.value=S.teams[+x.dataset.pp].p||'';x.oninput=()=>{S.teams[+x.dataset.pp].p=x.value;save()}});
- while(S.places.length<S.teams.length)S.places.push('');
- $('prizesEd').innerHTML=S.teams.map((t,i)=>`<div class="trow" style="grid-template-columns:52px minmax(0,1fr)"><b style="font-size:24px;text-align:center">${['🥇','🥈','🥉'][i]||i+1}</b><input data-pl="${i}" value="${esc(S.places[i])}" placeholder="Например: торт на стол команды"></div>`).join('');
- $('prizesEd').querySelectorAll('[data-pl]').forEach(x=>x.oninput=()=>{S.places[+x.dataset.pl]=x.value;save()});
  document.querySelectorAll('textarea[data-k]').forEach(x=>{x.value=S.data[x.dataset.k];x.oninput=()=>{S.data[x.dataset.k]=x.value;save()}})}
 $('addTeam').onclick=()=>{S.teams.push({n:'Команда '+(S.teams.length+1),e:'⭐',c:COLORS[S.teams.length%COLORS.length],p:''});save();renderSetup()};
 $('goGame').onclick=$('setBack').onclick=()=>{S.started=true;save();SFX.open();goProg()};
 let rstArm=0;$('resetAll').onclick=()=>{if(Date.now()-rstArm>4000){rstArm=Date.now();$('resetAll').textContent='Точно сбросить? Нажмите ещё раз';return}
- Object.assign(S,{log:[],done:{},aw:{},rd:{},picks:{},part:[],predUsed:[],predPpl:[],predWho:{},toasted:[],karSel:{},crocI:0,brkEnd:0,brkRung:[]});save();$('resetAll').textContent='Готово: всё обнулено';rstArm=0};
+ Object.assign(S,{log:[],done:{},aw:{},rd:{},picks:{},part:[],predUsed:[],predPpl:[],predWho:{},toasted:[],karSel:{},crocI:0,brkEnd:0,brkRung:[],lotGot:[],lotInit:0});save();$('resetAll').textContent='Готово: всё обнулено';rstArm=0};
 
 /* ================= ПРОГРАММА ================= */
 function goProg(){const on=S.prog.filter(p=>p.on),nx=on.find(p=>!S.done[p.id]);
@@ -640,13 +646,19 @@ $('toSet').onclick=()=>{renderSetup();show('setup')};
 $('toHost').onclick=()=>{renderHost();show('host')};$('hostBack').onclick=()=>goProg();
 $('toMus').onclick=()=>openMusic();$('musBack').onclick=()=>goProg();
 $('hostPrz').oninput=e=>{S.data.prizes=e.target.value;save()};
-function renderHost(){$('hostPrz').value=S.data.prizes||'';const P=lines(S.data.pred).map(pair),W=S.predWho||{};
+function renderHost(){$('hostPrz').value=S.data.prizes||'';
+ while(S.places.length<S.teams.length)S.places.push('');
+ $('prizesEd').innerHTML=S.teams.map((t,i)=>`<div class="trow" style="grid-template-columns:52px minmax(0,1fr)"><b style="font-size:24px;text-align:center">${['🥇','🥈','🥉'][i]||i+1}</b><input data-pl="${i}" value="${esc(S.places[i])}" placeholder="Например: торт на стол команды"></div>`).join('');
+ $('prizesEd').querySelectorAll('[data-pl]').forEach(x=>x.oninput=()=>{S.places[+x.dataset.pl]=x.value;save()});
+ $('hostCroc').innerHTML=lines(S.data.croc).map(w=>`<li>${esc(w)}</li>`).join('');
+ $('hostMel').innerHTML=ritems('mel').map(q=>`<li>${esc(q.a)}</li>`).join('');
+const P=lines(S.data.pred).map(pair),W=S.predWho||{};
  $('hostPred').innerHTML=P.map((p,i)=>{const used=S.predUsed.includes(i);return `<div style="display:grid;grid-template-columns:34px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);${used?'opacity:.55':''}"><b style="color:var(--mut)">${used?'✓':i+1}</b><div><div>${esc(p[0])}</div><div style="color:var(--yel);font-weight:800;margin-top:3px">🎁 ${esc(p[1]||'—')}${used&&W[i]?` <span class="mut" style="font-weight:600">→ ${esc(W[i])}</span>`:''}</div></div></div>`}).join('')}
 let LIB=null,LIBi=-1;
 function libStop(){if(LIB){try{LIB.pause()}catch(e){}LIB=null}LIBi=-1;libUI()}
 function libPlay(i){if(LIBi===i&&LIB){if(LIB.paused)LIB.play().catch(()=>{});else LIB.pause();libUI();return}if(LIB){try{LIB.pause()}catch(e){}}stopAud();LIBi=i;LIB=mkAud(MUSIC.lib[i]);LIB.onended=()=>{LIB=null;LIBi=-1;libUI()};LIB.onpause=LIB.onplay=()=>libUI();LIB.play().catch(()=>{});libUI()}
 function libUI(){const m=$('musmini');if(m){m.innerHTML=LIB?`<button class="chip" id="musStopB" style="cursor:pointer">🎵 ${LIB.paused?'⏸':'▶'} ${esc(MUSIC.lib[LIBi].n)} ⏹</button>`:'';if($('musStopB'))$('musStopB').onclick=libStop}
- const L=$('musList');if(!L)return;L.innerHTML=MUSIC.lib.map((t,i)=>`<div class="panel" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0;padding:12px 16px;${i===LIBi?'border-color:var(--gold)':''}"><button class="btn sm" data-ml="${i}" aria-label="Играть или пауза">${i===LIBi&&LIB&&!LIB.paused?'⏸':'▶'}</button>${i===LIBi?'<button class="btn red sm" data-ms="1" aria-label="Стоп">⏹</button>':''}<div style="flex:1 1 220px;font-weight:800">${i+1}. ${esc(t.n)}</div>${t.k?`<button class="btn sm ${t.b?'ok':'ghost'}" data-mt="b" data-k="${esc(t.k)}" aria-pressed="${t.b}">${t.b?'✓ ':''}Танцпол</button><button class="btn sm ${t.d?'ok':'ghost'}" data-mt="d" data-k="${esc(t.k)}" aria-pressed="${t.d}">${t.d?'✓ ':''}Повтори танец</button><button class="btn ghost sm" data-mx="${esc(t.k)}" aria-label="Убрать песню">✕</button>`:''}</div>`).join('');
+ const L=$('musList');if(!L)return;L.innerHTML=MUSIC.lib.map((t,i)=>`<div class="panel" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0;padding:12px 16px;${i===LIBi?'border-color:var(--gold)':''}"><button class="btn sm" data-ml="${i}" aria-label="Играть или пауза">${i===LIBi&&LIB&&!LIB.paused?'⏸':'▶'}</button>${i===LIBi?'<button class="btn red sm" data-ms="1" aria-label="Стоп">⏹</button>':''}<div style="flex:1 1 220px;font-weight:800">${i+1}. ${esc(t.n)}</div>${t.k?`<button class="btn sm ${t.b?'ok':'ghost'}" data-mt="b" data-k="${esc(t.k)}" aria-pressed="${t.b}">${t.b?'✓ ':''}Танцпол</button><button class="btn sm ${t.d?'ok':'ghost'}" data-mt="d" data-k="${esc(t.k)}" aria-pressed="${t.d}">${t.d?'✓ ':''}Повтори танец</button><button class="btn sm ${t.q?'ok':'ghost'}" data-mt="q" data-k="${esc(t.k)}" aria-pressed="${t.q}">${t.q?'✓ ':''}Фон квиза</button><button class="btn ghost sm" data-mx="${esc(t.k)}" aria-label="Убрать песню">✕</button>`:''}</div>`).join('');
  L.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>libPlay(+b.dataset.ml));L.querySelectorAll('[data-ms]').forEach(b=>b.onclick=libStop);
  L.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const t=USR.find(x=>x.k===b.dataset.k);if(!t)return;const p=b.dataset.mt;S.mus[t.k]={...S.mus[t.k],[p]:!t[p]};save();musBuild();libUI()});
  L.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{if(b.dataset.arm)musDel(b.dataset.mx);else{b.dataset.arm=1;b.textContent='Убрать?'}})}
@@ -695,6 +707,19 @@ function placesUI(el,id,clock){let order=[],times={},t0=0,run=0;
   S.aw[id]=1;save();cel(order[0],'Побеждает команда',gifts);say('Побеждает команда '+S.teams[order[0]].n+'!');el.querySelector('.note').textContent='Очки начислены ✓'}}
 
 const R={};
+R.video=(id,el)=>{el.innerHTML=`<div class="stage"><video id="vV" controls playsinline preload="metadata" style="width:100%;max-height:62vh;border-radius:18px;background:#000;display:none"></video><p class="hint" id="vH"></p><div class="ctl ${HOSTED_VIDEO?'hide':''}"><button class="btn ghost sm" id="vL">📂 Загрузить видео</button><input type="file" id="vF" accept="video/*" class="hide"></div></div>`;
+ const v=$('vV'),set=src=>{v.src=src;v.style.display='block';$('vH').textContent=''},none=()=>{$('vH').textContent='Видео пока не загружено. Нажмите кнопку и выберите файл — он сохранится в этом браузере.'};
+ v.onplay=()=>{libStop();stopAud();hush()};
+ if(HOSTED_VIDEO)set(HOSTED_VIDEO);else mdo('readonly',s=>s.get('__video')).then(r=>{if(r&&$('vV'))set(URL.createObjectURL(r.blob));else none()}).catch(none);
+ $('vL').onclick=()=>$('vF').click();$('vF').onchange=async e=>{const f=e.target.files[0];if(!f)return;set(URL.createObjectURL(f));try{await mdo('readwrite',s=>s.put({name:f.name,blob:f},'__video'))}catch(x){$('vH').textContent='Видео играет, но не сохранилось: после закрытия страницы выберите его снова.'}}};
+const LOTT=['Скажи комплимент соседу слева','Спой строчку любой новогодней песни','Изобрази бой курантов','Пожелай всем чего-нибудь на 2027 год','Покажи свой лучший танцевальный приём','Назови три вещи, за которые любишь «Софью»','Изобрази Деда Мороза, который потерял мешок','Скажи тост в одно предложение','Улыбнись так, будто тебе дали премию','Изобрази снежинку','Назови пять новогодних блюд за десять секунд','Помаши всем, как Снегурочка с ёлки'];
+R.lotto=(id,el)=>{if(!S.lotInit){S.lotGot=[...new Set(S.toasted||[])];S.lotInit=1;save()}const all=allPeople().map(x=>x.n);
+ el.innerHTML=`<div class="stage"><div class="forwho" id="lW" style="font-size:clamp(40px,7vw,80px)">🎁</div><div class="say" id="lT">Кому достанется приз?</div><div class="ctl" style="margin:20px 0"><button class="btn" id="lGo" style="font-size:21px;padding:18px 34px">🎲 Кому приз?</button></div><p class="mut" id="lN"></p><p class="hint">Нажмите на имя, чтобы отметить, что человек уже получил приз (или снять отметку).</p><div class="ctl" id="lP"></div></div>`;
+ const draw=()=>{const left=all.filter(n=>!S.lotGot.includes(n));$('lN').textContent=`Без приза: ${left.length} из ${all.length}`;$('lP').innerHTML=all.map(n=>`<button class="btn sm ghost" data-n="${esc(n)}" style="${S.lotGot.includes(n)?'opacity:.35;text-decoration:line-through':''}">${esc(n)}</button>`).join('');
+  $('lP').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=b.dataset.n;S.lotGot=S.lotGot.includes(n)?S.lotGot.filter(x=>x!==n):[...S.lotGot,n];save();SFX.tick();draw()})};draw();
+ $('lGo').onclick=()=>{const P=all.filter(n=>!S.lotGot.includes(n));if(!P.length){$('lW').textContent='🎉';$('lT').textContent='Все получили призы!';say('Все получили призы! С Новым годом!');return}
+  const w=P[rnd(P.length)],task=LOTT[rnd(LOTT.length)];S.lotGot.push(w);save();$('lGo').disabled=true;$('lT').textContent='';
+  let k=0;const step=()=>{const e=$('lW');if(!e)return;if(k<18){e.textContent=P[rnd(P.length)];SFX.spin(k);k++;setTimeout(step,50+k*k*1.5)}else{e.textContent=w;$('lT').innerHTML='Чтобы забрать приз:<br>'+esc(task);$('lGo').disabled=false;SFX.fanfare();confetti();draw();say(w+'! Чтобы забрать приз: '+task)}};step()}};
 /* — предсказания — */
 const INTRO='Дорогие друзья! Рады приветствовать вас на корпоративе коррекционно-развивающего центра «Софья»! Кажется, к нам уже идут долгожданные гости. Давайте встретим их бурными аплодисментами!';
 let introT=[];
@@ -733,12 +758,6 @@ R.toast=(id,el)=>{const ti=BL[id].tt%S.teams.length,t=S.teams[ti],cur=S.picks[id
   let k=0;const step=()=>{const e=$('tw');if(!e)return;if(k<16){e.textContent=P.length?P[rnd(P.length)]:'…';SFX.spin(k);k++;setTimeout(step,50+k*k*1.5)}else{e.textContent=w;e.insertAdjacentHTML('afterend','<p class="note">+5 очков команде</p>');SFX.fanfare();say(w+'! Вам слово!')}};step()}};
 
 /* — гонки — */
-R.tree=(id,el)=>{
- const s1=()=>{el.innerHTML='';pickUI(el,id,1,{noRe:true,next:'🎀 Играем',onNext:s2})};
- const s2=()=>{const P=S.picks[id]||{};el.innerHTML=`<div class="stage"><p class="mut" style="margin-top:0;font-weight:800">Наряжаем: ${S.teams.map((t,i)=>esc(t.e)+' '+esc((P[i]||[]).join(', '))).join(' · ')}</p><div style="font-size:90px">🎄</div><div class="ctl" style="margin:10px 0"><button class="btn" id="tT" style="font-size:30px"></button></div><div class="ctl"><button class="btn ok" id="tEnd">Закончить →</button></div></div>`;
-  const go=countdown($('tT'),180,()=>setTimeout(s3,1500));go();$('tEnd').onclick=s3};
- const s3=()=>{el.innerHTML='<div class="say" style="margin-top:10px">Чья ёлка лучше? Решает зал!</div>';placesUI(el,id,false)};
- s1()};
 R.race=(id,el)=>{if(BL[id].pick)pickUI(el,id,BL[id].pick);placesUI(el,id,!!BL[id].clock)};
 
 /* — перерыв — */
@@ -758,29 +777,30 @@ setInterval(tickBreak,1000);
 /* — повтори танец — */
 R.dance=(id,el)=>{const SEC=15,TOT=90;
  const s1=()=>{el.innerHTML='';pickUI(el,id,1,{noRe:true,next:'💃 Играем',onNext:s2})};
- const s2=()=>{const P=S.picks[id]||{};let cur=rnd(MOVES.length),used=[cur],run=1,el0=0,last=Date.now(),iv=null;
+ const s2=()=>{const P=S.picks[id]||{};let cur=rnd(MOVES.length),used=[cur],run=1,el0=0,last=Date.now(),iv=null,tok=0;
   el.innerHTML=`<div class="stage"><p class="mut" style="margin-top:0;font-weight:800">${S.teams.map((t,i)=>esc(t.e)+' '+esc((P[i]||[]).join(', '))).join(' · ')}</p><div style="font-size:clamp(100px,20vw,190px);line-height:1" id="dE"></div><div class="say" id="dN"></div>
   <div class="big" id="dT" style="color:var(--yel)">1:30</div><div style="height:12px;background:var(--card2);border-radius:9px;overflow:hidden;max-width:600px;margin:12px auto"><i id="dBar" style="display:block;height:100%;width:0;background:var(--yel)"></i></div>
   <div class="ctl"><button class="btn ghost" id="dGo">⏸ Пауза</button><button class="btn ghost" id="dSk">Следующее задание →</button><button class="btn ok" id="dEnd">Закончить →</button></div></div>`;
-  const sh=()=>{$('dE').textContent=MOVES[cur][0];$('dN').textContent=MOVES[cur][1];$('dE').animate([{transform:'scale(.6)'},{transform:'scale(1)'}],{duration:300})};
+  const voice=()=>{const my=++tok;if(AUD)AUD.pause();say(MOVES[cur][1],()=>{if(my===tok&&run&&AUD&&$('dT'))AUD.play().catch(()=>{})})};
+  const sh=()=>{$('dE').textContent=MOVES[cur][0];$('dN').textContent=MOVES[cur][1];$('dE').animate([{transform:'scale(.6)'},{transform:'scale(1)'}],{duration:300});voice()};
   const nx=()=>{let f=MOVES.map((m,i)=>i).filter(i=>!used.includes(i));if(!f.length){used=[];f=MOVES.map((m,i)=>i)}cur=f[rnd(f.length)];used.push(cur);sh();SFX.ding()};
-  const fin=(byTime)=>{clearInterval(iv);stopAud();if(byTime){SFX.buzz();setTimeout(()=>say('Время вышло!'),600)}setTimeout(s3,byTime?2200:200)};
-  sh();if(MUSIC.dance.length){stopAud();libStop();AUD=mkAud(MUSIC.dance[rnd(MUSIC.dance.length)]);AUD.loop=true;AUD.play().catch(()=>{})}
+  const fin=(byTime)=>{clearInterval(iv);tok++;hush();stopAud();if(byTime){SFX.buzz();setTimeout(()=>say('Время вышло!'),600)}setTimeout(s3,byTime?2200:200)};
+  if(MUSIC.dance.length){stopAud();libStop();const a=AUD=mkAud(MUSIC.dance[rnd(MUSIC.dance.length)]);a.loop=true;a.preload='auto';a.addEventListener('loadedmetadata',()=>{if(isFinite(a.duration))a.currentTime=a.duration*(.15+Math.random()*.35)},{once:true});a.load()}
+  sh();
   let lastTask=0;iv=every(()=>{const now=Date.now();if(run)el0+=now-last;last=now;const t=el0/1000,left=Math.max(0,Math.ceil(TOT-t));const e=$('dT');if(!e){clearInterval(iv);return}e.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('dBar').style.width=Math.min(100,(t%SEC)/SEC*100)+'%';const tk=Math.floor(t/SEC);if(tk>lastTask){lastTask=tk;if(t<TOT)nx()}if(t>=TOT)fin(true)},100);
-  $('dGo').onclick=()=>{run=!run;$('dGo').textContent=run?'⏸ Пауза':'▶ Продолжить';if(AUD){run?AUD.play().catch(()=>{}):AUD.pause()}};
+  $('dGo').onclick=()=>{run=!run;$('dGo').textContent=run?'⏸ Пауза':'▶ Продолжить';if(!run){tok++;hush()}if(AUD){run?AUD.play().catch(()=>{}):AUD.pause()}};
   $('dSk').onclick=nx;$('dEnd').onclick=()=>fin(false)};
  const s3=()=>{el.innerHTML='<div class="say" style="margin-top:10px">Кто победил? Решает зал!</div>';placesUI(el,id,false)};
  s1()};
 
 /* — крокодил — */
-R.croc=(id,el)=>{const W=lines(S.data.croc);
+R.croc=(id,el)=>{const T=S.teams.length,RN=2;
  const s1=()=>{el.innerHTML='';pickUI(el,id,1,{noRe:true,next:'🐊 Играем',onNext:()=>turn(0)})};
- const turn=k=>{if(k>=S.teams.length){el.innerHTML='<div class="stage"><div style="font-size:70px">🐊</div><div class="say">Крокодил окончен!</div><p class="hint">Нажмите «Готово — к программе».</p></div>';SFX.fanfare();return}
-  const t=S.teams[k],who=((S.picks[id]||{})[k]||['участник']).join(', ');
-  el.innerHTML=`<div class="stage" style="--c:${t.c}"><span class="step">Показывает ${k+1} из ${S.teams.length}</span><div class="forwho" style="font-size:clamp(34px,6vw,64px);margin-top:14px">${esc(who)}</div><div class="say">${esc(t.e)} ${esc(t.n)}</div>
-  <div class="ctl" style="margin:16px 0"><button class="btn ghost" id="cW">👁 Слово для ведущего</button><button class="btn" id="cT"></button></div><p class="hint">Кто угадал? Можно отметить несколько команд.</p><div id="cG"></div></div>`;
-  $('cW').onclick=()=>{const w=W.length?W[S.crocI%W.length]:'(добавьте слова в настройках)';S.crocI++;save();modal(`<h2>Слово</h2><div class="say">${esc(w)}</div><div class="ctl"><button class="btn" onclick="document.getElementById('modal').classList.add('hide')">Закрыть</button></div>`)};
-  countdown($('cT'),60);guessUI($('cG'),20,'Крокодил',()=>setTimeout(()=>turn(k+1),400));if(say)say(who+'! Ваша очередь показывать!')};
+ const turn=n=>{if(n>=T*RN){el.innerHTML='<div class="stage"><div style="font-size:70px">🐊</div><div class="say">Крокодил окончен!</div><p class="hint">Нажмите «Готово — к программе».</p></div>';SFX.fanfare();return}
+  const k=n%T,r=Math.floor(n/T)+1,t=S.teams[k],who=((S.picks[id]||{})[k]||['участник']).join(', ');
+  el.innerHTML=`<div class="stage" style="--c:${t.c}"><span class="step">Круг ${r} из ${RN} · показывает ${k+1} из ${T} · слово № ${n+1}</span><div class="forwho" style="font-size:clamp(34px,6vw,64px);margin-top:14px">${esc(who)}</div><div class="say">${esc(t.e)} ${esc(t.n)}</div>
+  <div class="ctl" style="margin:16px 0"><button class="btn" id="cT"></button></div><p class="hint">Слово № ${n+1} — в «Для ведущего». Кто угадал? Можно отметить несколько команд.</p><div id="cG"></div></div>`;
+  countdown($('cT'),60);guessUI($('cG'),20,'Крокодил',()=>setTimeout(()=>turn(n+1),400));say((n===T?'Второй круг! ':'')+who+'! Ваша очередь показывать!')};
  s1()};
 function guessUI(box,pts,lbl,after){let sel=new Set();
  box.innerHTML=`<div class="tsel">${S.teams.map((t,i)=>`<button data-i="${i}">${esc(t.e)} ${esc(t.n)}</button>`).join('')}</div><div class="ctl"><button class="btn ok" id="gA">Никто не угадал</button></div>`;
@@ -825,7 +845,7 @@ const rmeta=rid=>rid==='who'?{n:'Угадай, о ком речь',i:'🕵️',c
 const ritems=rid=>rid==='who'?lines(S.data.facts).map(l=>{const [f,n]=pair(l);return{t:'text',p:f,a:n||'?'}}):ROUNDS[rid].q;
 let RV={rid:null,from:null,blk:null},rTimer=null;
 function openRound(rid,from,blk){RV={rid,from,blk};if(!S.rd[rid])S.rd[rid]={ph:'q',i:0};RV.intro=from!=='quiz'&&!S.rd[rid].started;save();show('rv');drawRound(true)}
-function drawRound(first){clearInterval(rTimer);rTimer=null;stopMel();const {rid,from,blk}=RV,m=rmeta(rid),Q=ritems(rid),st=S.rd[rid],N=Q.length;$('rv').style.setProperty('--c',m.c);
+function drawRound(first){clearInterval(rTimer);rTimer=null;stopMel();qbgStop();const {rid,from,blk}=RV,m=rmeta(rid),Q=ritems(rid),st=S.rd[rid],N=Q.length;$('rv').style.setProperty('--c',m.c);
  const rules=BL[blk]?.d||'';const head=`<div class="bk"><button class="btn ghost sm" id="rBack">← ${from==='quiz'?'К раундам':'Программа'}</button></div><div class="bt" style="margin-bottom:0"><h1 style="font-size:clamp(24px,3.6vw,36px)">${m.i} ${esc(m.n)}</h1></div>${rules?`<details class="rules"><summary>Правила для ведущего</summary><p>${esc(rules)}</p></details>`:''}`;
  let body='',foot='';
  if(RV.intro){const tx=BL[blk]?.v||'';$('rv').innerHTML=`${head}<div class="rq"><div class="rbody"><div class="say">${esc(tx)}</div></div><div class="rfoot"><div class="ctl"><button class="btn" id="rStart" style="font-size:21px;padding:18px 34px">▶ Начинаем</button></div></div></div>`;$('rBack').onclick=()=>goProg();$('rStart').onclick=()=>{RV.intro=false;S.rd[rid].started=1;save();SFX.click();drawRound(true)};setTimeout(()=>say(tx),300);return}
@@ -848,15 +868,15 @@ function drawRound(first){clearInterval(rTimer);rTimer=null;stopMel();const {rid
  const pre=first?(from==='quiz'?`Раунд «${m.n}». `:''):'';
  if(st.ph==='q'&&q.t!=='mel'){const qi=st.i,txt=q.p+(q.t==='choice'?' Варианты: '+q.o.join('; ')+'.':''),go2=()=>{if(!(RV.rid===rid&&!$('rv').classList.contains('hide')&&S.rd[rid].ph==='q'&&S.rd[rid].i===qi))return;SFX.ding();setTimeout(()=>{if(RV.rid===rid&&!$('rv').classList.contains('hide')&&S.rd[rid].ph==='q'&&S.rd[rid].i===qi)say(txt,()=>{if(RV.rid===rid&&!$('rv').classList.contains('hide')&&S.rd[rid].ph==='q'&&S.rd[rid].i===qi)startT()})},900)};if(pre)say(pre,go2);else go2()}
  if(st.ph==='q'&&q.t==='mel'&&first)say(pre);
- if(st.ph==='a')say('Правильный ответ: '+(q.t==='choice'?q.o[q.c]:q.a));
+ if(st.ph==='a')say((q.t==='mel'?'Мелодия '+(st.i+1)+'. ':'')+'Правильный ответ: '+(q.t==='choice'?q.o[q.c]:q.a));
  if($('rP'))$('rP').onclick=()=>go(st.ph,st.i-1);
  if($('rN'))$('rN').onclick=()=>go(st.ph,st.i+1);
  if($('rA'))$('rA').onclick=()=>{SFX.drum();go('a',0)};
  if($('rS'))$('rS').onclick=()=>go('s',0);
  if($('rBackA'))$('rBackA').onclick=()=>go('a',N-1);
  const TS=60,tf=l=>Math.floor(l/60)+':'+String(l%60).padStart(2,'0');
- const startT=()=>{const e0=$('tval');if(!e0||rTimer)return;let l=TS;e0.textContent=tf(l);rTimer=setInterval(()=>{l--;const e=$('tval');if(!e){clearInterval(rTimer);rTimer=null;return}e.textContent=tf(l);if(l<=5)e.classList.add('low');if(l>0){SFX.tk(l)}else{clearInterval(rTimer);rTimer=null;SFX.buzz();setTimeout(()=>say('Время вышло!'),700)}},1000)};
- if($('tbtn'))$('tbtn').onclick=()=>{if(rTimer){clearInterval(rTimer);rTimer=null;$('tval').textContent=tf(TS);$('tval').classList.remove('low');return}startT()};
+ const startT=()=>{const e0=$('tval');if(!e0||rTimer)return;let l=TS;if(q.t!=='mel')qbgStart();e0.textContent=tf(l);rTimer=setInterval(()=>{l--;const e=$('tval');if(!e){clearInterval(rTimer);rTimer=null;return}e.textContent=tf(l);if(l<=5)e.classList.add('low');if(l>0){SFX.tk(l)}else{clearInterval(rTimer);rTimer=null;qbgStop();SFX.buzz();setTimeout(()=>say('Время вышло!'),700)}},1000)};
+ if($('tbtn'))$('tbtn').onclick=()=>{if(rTimer){clearInterval(rTimer);rTimer=null;qbgStop();$('tval').textContent=tf(TS);$('tval').classList.remove('low');return}startT()};
  $('rv').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=+b.dataset.m;st.cnt[i]=Math.max(0,(st.cnt[i]||0)-1);save();SFX.tick();drawRound()});
  $('rv').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;st.cnt[i]=Math.min(N,(st.cnt[i]||0)+1);save();SFX.tick();drawRound()});
  if($('rAw')&&!st.done)$('rAw').onclick=()=>{st.cnt.forEach((c,i)=>{if(c)add(i,c*10,m.n)});st.done=true;save();const mx=Math.max(...st.cnt);const w=st.cnt.indexOf(mx);
