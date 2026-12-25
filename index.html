@@ -261,7 +261,7 @@ const pair=l=>{const k=l.indexOf('|');return k<0?[l.trim(),'']:[l.slice(0,k).tri
 const COLORS=['#ff7a85','#6cb8ff','#a6dd6a','#ffb347','#b79bff','#ff8fc7'];
 const PLACE=[50,30,20,10,10,10];
 const BL={
- intro:{t:'intro',e:'🎙️',n:'Приветствие',min:5,d:'Голос ведущего приветствует гостей, затем звучат аплодисменты, пауза 5 секунд и музыка выхода. Всё идёт само, кнопками можно повторить любую часть.'},
+ intro:{t:'intro',e:'🎙️',n:'Приветствие',min:5,d:'Ничего не включается само. «Включить приветствие» — голос ведущего, «Новый год в Софье» — песня, «Стоп» — выключить всё.'},
  pred:{t:'pred',e:'🔮',n:'Предсказания на 2027 год',min:10,v:'Дорогие друзья! Узнаем, что приготовил для вас двадцать седьмой год. Игра сама выберет, кому достанется предсказание, а к каждому предсказанию — маленький подарок.',d:'Игра выбирает человека, он выходит и получает предсказание вместе с маленьким подарком. Подарок — шуточная «иллюстрация» к предсказанию. Очков нет.'},
  quiz1:{t:'quiz',e:'❓',n:'Квиз',min:22,rounds:['scart','kinolit','tmn','foodtr'],v:'Начинаем квиз! Будет несколько раундов по пять вопросов. Записывайте ответы командой на листочке. После пятого вопроса листочки сдаются ведущему, и мы вместе проверим ответы. За каждый верный ответ — десять очков.',d:'Раунд — 5 вопросов. Команды пишут ответы на листочке, после пятого вопроса сдают листочки. Потом на экране открываются правильные ответы, ведущий проверяет и вводит, сколько верных у каждой команды. Верный ответ — 10 очков.'},
  p3:{t:'perf',team:3,min:5},
@@ -393,7 +393,7 @@ pred:`Зарплата вырастет так, что кошелёк перес
 Тебя ждёт столько объятий, что придётся записываться в очередь | Блокнот
 В новом году у тебя наконец появится время для себя. Целых пять минут в день! | Тканевая маска для лица
 Тебя ждёт настоящее чудо: дома все начнут убирать за собой сами | Губка для посуды
-Жизнь будет как чак-чак: сладкой, медовой и чуть-чуть липкой | Чак-чак
+Жизнь будет как мёд: сладкой, тёплой и чуть-чуть липкой | Чак-чак
 Цветы на твоём подоконнике будут цвести, даже если ты забудешь их полить | Семена
 Год будет как оливье: всего много, всё вперемешку, и всё равно вкусно | Баночка горошка
 Жизнь будет как мандарин: яркой, сочной и без косточек | Мандарин
@@ -401,9 +401,6 @@ pred:`Зарплата вырастет так, что кошелёк перес
 Год будет как вафля: хрустящим, сладким и в приятную клеточку | Вафли
 В новом году с тобой обязательно случится чудо. Первое — прямо сейчас! | Батончик «Чудо»
 Жизнь будет как горячая булочка: румяной, ароматной и с вишенкой внутри | Булочка с вишней
-Год будет хрустеть приятными сюрпризами | Сухарики
-Улыбка не будет сходить с лица — такая же широкая, как этот банан | Банан
-Тебя ждёт год, полный сочных событий | Груша
 Удача будет как чипсы: одной не обойдётся, захочется ещё и ещё | Чипсы
 За право сидеть рядом с тобой коллеги будут спорить, как за яблоко раздора | Яблоко`,
 facts:`Ест пряники с чесноком — и уверена, что это вкусно | Аня Б.
@@ -469,8 +466,9 @@ if(S&&!(S.factsV>=2)){S.data.facts=DEFDATA.facts;S.rd.who=undefined;delete S.rd.
 if(S&&!(S.crocV>=3)){S.data.croc=DEFDATA.croc;S.crocV=3}
 if(S&&S.prizesV===2){S.data.prizes=DEFDATA.prizes;S.prizesV=3}
 if(S&&!(S.prizesV>=2)){S.data.prizes=DEFDATA.prizes;S.data.croc=DEFDATA.croc;if(!(S.places||[]).some(Boolean))S.places=['Календари — каждому в команде','Новогодние мешочки — каждому в команде','Утешительные призы — каждому в команде','',''];S.prizesV=3}
-if(S&&S.predV!==4&&S.predV!==5){S.data=S.data||{};S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=4}
-if(S&&S.predV===4){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=5}
+if(S&&!(S.predV>=4)){S.data=S.data||{};S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=4}
+if(S&&S.predV===5){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=6}
+if(S&&S.predV===4){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=6}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const score=i=>S.log.reduce((a,l)=>a+(l.t===i?l.p:0),0);
 function add(t,p,lbl){S.log.push({t,p,lbl});save();renderBar()}
@@ -750,15 +748,14 @@ R.lotto=(id,el)=>{S.lotGot=S.lotGot||[];const all=allPeople().map(x=>x.n),pool=(
   const w=P[rnd(P.length)],task=LOTT[rnd(LOTT.length)];S.lotGot.push(w);save();$('lGo').disabled=true;$('lT').textContent='';
   let k=0;const step=()=>{const e=$('lW');if(!e)return;if(k<18){e.textContent=P[rnd(P.length)];SFX.spin(k);k++;setTimeout(step,50+k*k*1.5)}else{e.textContent=w;$('lT').innerHTML='Чтобы забрать приз:<br>'+esc(task);$('lGo').disabled=false;SFX.fanfare();confetti();cnt();say(w+'! Чтобы забрать приз: '+task)}};step()}};
 /* — предсказания — */
-const INTRO='Дорогие друзья! Рады приветствовать вас на корпоративе коррекционно-развивающего центра «Софья»! Кажется, к нам уже идут долгожданные гости. Давайте встретим их бурными аплодисментами!';
+const INTRO='Дорогие друзья! Рады приветствовать вас на новогоднем корпоративе коррекционно-развивающего центра «Софья»! Сегодня нас ждут весёлые игры, конкурсы и выступления. Играем по командам: в каждом конкурсе команды зарабатывают очки, а в конце вечера мы подведём итоги и наградим команды, занявшие первое, второе и третье места. Будут и приятные сюрпризы для самых активных! А теперь — кажется, к нам уже идут долгожданные гости. Давайте встретим их бурными аплодисментами!';
 let introT=[];
 R.intro=(id,el)=>{introT.forEach(clearTimeout);introT=[];
  el.innerHTML=`<div class="stage"><div style="font-size:70px">🎙️✨</div><div class="say">${esc(INTRO)}</div>
- <div class="ctl" style="margin:18px 0"><button class="btn ghost" id="inS">🗣️ Повторить приветствие</button><button class="btn" id="inM">🎵 Новый год в Софье</button><button class="btn red sm" id="inX">Стоп</button></div>
+ <div class="ctl" style="margin:18px 0"><button class="btn" id="inS">🗣️ Включить приветствие</button><button class="btn" id="inM">🎵 Новый год в Софье</button><button class="btn red sm" id="inX">Стоп</button></div>
  <p class="hint">Песня играет, даже если вы перейдёте к другим номерам. Остановить — ⏹ в верхней строке или «Стоп».</p></div>`;
  const run=()=>{hush();stopMel();say(INTRO)};
- $('inS').onclick=run;$('inM').onclick=()=>{hush();libPlay(0)};$('inX').onclick=()=>{hush();stopMel();libStop()};
- introT.push(setTimeout(run,400))};
+ $('inS').onclick=run;$('inM').onclick=()=>{hush();libPlay(0)};$('inX').onclick=()=>{hush();stopMel();libStop()};};
 R.pred=(id,el)=>{const P=lines(S.data.pred).map(pair);
  el.innerHTML=`<div class="stage"><div class="pcard" id="pc" style="margin-top:0"><div class="say">Кому достанется первое предсказание?</div></div><div class="ctl" style="margin-top:40px"><button class="btn" id="pGo" style="font-size:21px;padding:18px 34px">✨ Следующее предсказание</button></div><p class="mut" id="pLeft" style="margin-top:16px"></p></div>`;
  const left=()=>$('pLeft').textContent=`Осталось предсказаний: ${P.length-S.predUsed.filter(i=>i<P.length).length} из ${P.length}`;left();
