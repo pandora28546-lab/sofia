@@ -89,13 +89,8 @@ details.spoil summary{cursor:pointer;font-weight:900;font-size:19px;padding:6px 
     <div class="ctl" style="justify-content:flex-start;margin-top:10px"><button class="btn ghost sm" id="addTeam">＋ Команда</button></div></div>
   <div class="panel"><h2>Участники</h2><p class="mut">По одному имени в строке. Игра будет случайно вызывать людей на конкурсы и тосты так, чтобы поучаствовали все.</p><div class="ppl" id="pplEd"></div></div>
   
+  <div class="panel"><h2>➕ Поправить очки вручную</h2><p class="mut">Если ошиблись при начислении — добавьте или уберите очки.</p><div id="scEd"></div></div>
   <div class="panel"><h2>🎁 Кто уже получил призы</h2><p class="mut">Игра отмечает сама: тосты, «Не мои руки», «Повтори танец», крокодил, «Угадай, о ком речь» и команды, занявшие 1–3 места. Предсказания не считаются. Нажмите на имя, чтобы поправить вручную. Кто не отмечен — участвует в розыгрыше в конце.</p><div class="ctl" id="wonEd" style="justify-content:flex-start"></div></div>
-  <div class="panel"><details class="spoil"><summary>🙈 Вопросы и списки (не открывайте, если сами играете)</summary>
-    <div class="lab">Предсказания <small>— строка: предсказание | подарок</small></div><textarea data-k="pred" style="min-height:220px"></textarea>
-    <div class="lab">Угадай, о ком речь <small>— строка: факт | имя</small></div><textarea data-k="facts"></textarea>
-    
-    <div class="lab">Слова для крокодила</div><textarea data-k="croc"></textarea>
-  </details></div>
   <div class="ctl"><button class="btn" id="goGame" style="font-size:21px;padding:18px 32px">К программе вечера →</button></div>
   <div class="ctl" style="margin-top:28px"><button class="btn red sm" id="resetAll">Сбросить очки и прогресс</button></div>
 </section>
@@ -120,6 +115,12 @@ details.spoil summary{cursor:pointer;font-weight:900;font-size:19px;padding:6px 
   <div class="ctl" style="justify-content:flex-start"><button class="btn ghost sm" id="hostBack">← К программе</button></div>
   <h1 style="margin:10px 0">📋 Для ведущего</h1>
   <div class="panel"><h2>🎁 Призы</h2><p class="mut">По одному в строке. Можно писать, за какой конкурс.</p><textarea id="hostPrz" rows="16" style="width:100%"></textarea></div>
+  <div class="panel"><details class="spoil"><summary>🙈 Вопросы и списки (не открывайте, если сами играете)</summary>
+    <div class="lab">Предсказания <small>— строка: предсказание | подарок</small></div><textarea data-k="pred" style="min-height:220px"></textarea>
+    <div class="lab">Угадай, о ком речь <small>— строка: факт | имя</small></div><textarea data-k="facts"></textarea>
+    
+    <div class="lab">Слова для крокодила</div><textarea data-k="croc"></textarea>
+  </details></div>
   <div class="panel"><h2>🏆 Призы командам за места</h2><p class="mut">Показываются на экране награждения.</p><div id="prizesEd"></div></div>
   <div class="panel"><h2>🐊 Слова для крокодила</h2><p class="mut">Говорите показывающему по порядку: слова 1–5, остальные — запасные. Править — в настройках.</p><ol id="hostCroc" style="font-size:20px;font-weight:800;line-height:1.7;margin:0;padding-left:34px"></ol></div>
   <div class="panel"><details class="spoil"><summary>🙈 Угадай мелодию — ответы (не открывайте, если играете сами)</summary><ol id="hostMel" style="font-size:18px;line-height:1.7;padding-left:30px"></ol></details></div>
@@ -288,7 +289,7 @@ const BL={
  final:{t:'final',e:'🏆',n:'Награждение',min:10,v:'Настало время подвести итоги нашей большой новогодней игры!',d:'Объявляйте места с последнего.'}
 };
 const PERF_D='Команда показывает свой номер. Жюри ставит от 1 до 5 звёзд, каждая звезда — 10 очков. За овации зала +5.';
-const ORDER=['intro','pred','video','quiz1','p3','toast1','who','puzzle','brk1','melody','p1','toast2','hands','p0','toast3','croc','brk2','p2','toast4','dance','p4','toast5','final','lotto','disco'];
+const ORDER=['intro','pred','video','quiz1','p3','toast1','who','dance','brk1','melody','p1','toast2','hands','p0','toast3','croc','brk2','p2','toast4','puzzle','p4','toast5','final','lotto','disco'];
 const MOVES=[['🌭','Танец сосисок'],['🐧','Замёрзший пингвин'],['💡','Мигающая гирлянда'],['👠','Снегурочка на каблуках по гололёду'],['🍮','Дрожащий холодец'],['🍊','Мандарин, который не даёт себя почистить'],['🎅','Дед Мороз потерял мешок с подарками'],['🥗','Оливье в тазике'],['🤖','Робот-пылесос застрял под диваном'],['🍾','Шампанское, которое вот-вот откроется'],['⛄','Тающий снеговик'],['🐔','Курица на дискотеке'],['⏰','Опаздываю на работу 1 января'],['🎄','Ёлка, которую наряжают'],['🦢','Лебедь, но в валенках'],['🏃‍♀️','Бег за последней скидкой'],['🐟','Селёдка под шубой'],['🥶','Ждём автобус в −30'],['🛁','Ипполит в пальто под душем'],['🧚','Фея, у которой сел телефон'],['💃','Звезда дискотеки 80-х'],['🦆','Утка, которая очень спешит'],['😴','Утро 1 января']];
 
 /* ================= ВОПРОСЫ (пример, заменим) ================= */
@@ -373,33 +374,38 @@ prizes:`ПРЕДСКАЗАНИЯ — подарок каждому (список
 3 МЕСТО — утешительные (шоколадки или кружки): 7 шт.
 РОЗЫГРЫШ В КОНЦЕ — всё, что осталось`,
 pred:`Зарплата вырастет так, что кошелёк перестанет закрываться | Шоколадная монета
-Тебя ждёт много путешествий: на работу и обратно, зато каждый день! | Дубайский шоколад или что-то для путешествий
+Тебя ждёт много путешествий: на работу и обратно, зато каждый день! | Китайская сладость
 В новом году ты будешь сиять так, что коллеги начнут щуриться | Что-то блестящее
 Тебя ждёт горячий роман… с горячим напитком | Кофе
 Тебя будут хвалить так часто, что придётся завести блокнот для комплиментов | Блокнот
 Девиз твоего года: «Спокойствие, только спокойствие» | Антистресс
-Год принесёт много сладких моментов и пару лишних килограммов. Оно того стоит! | Сладость
+Год принесёт много сладких моментов и пару лишних килограммов. Оно того стоит! | Мармелад
 Энергии будет столько, что ты начнёшь заряжать ею всех вокруг | Энергетик
-Все твои желания сбудутся. Начни с маленького и загадай прямо сейчас | Бенгальский огонь
+Все твои желания сбудутся. Начни с маленького и загадай прямо сейчас | Свечка
 Тебя ждёт тёплый год во всех смыслах | Носки
 Летом тебя ждёт море. Ну или хотя бы ванна с пеной | Бомбочка для ванны
-У тебя появится новое хобби, и ты не бросишь его до самого марта | Раскраска-антистресс или что-то для хобби
-Каждый понедельник в 2027 году будет ощущаться как пятница | Мини-бутылочка алкоголя
-Звёзды обещают тебе повышение… настроения! | Хлопушка или что-то для настроения (можно сладкое)
+У тебя появится новое хобби, и ты не бросишь его до самого марта | Раскраска-антистресс
+Каждый понедельник в 2027 году будет ощущаться как пятница | Пиво
+Звёзды обещают тебе повышение… настроения! | Хлопушка
 Твоя буква «Р» станет такой раскатистой, что тигры позавидуют | Что-то с тигром
-Все дети будут слушаться тебя с первого раза. Свои — хотя бы со второго | Свисток, что-то детское или сладкое
+Все дети будут слушаться тебя с первого раза. Свои — хотя бы со второго | Детское пюре
 Тебя будут встречать с такой радостью, будто ты Дед Мороз с мешком подарков | Шоколадный Дед Мороз
 Тебя ждёт столько объятий, что придётся записываться в очередь | Блокнот
 В новом году у тебя наконец появится время для себя. Целых пять минут в день! | Тканевая маска для лица
 Тебя ждёт настоящее чудо: дома все начнут убирать за собой сами | Губка для посуды
-Жизнь будет как мёд: сладкой, тёплой и чуть-чуть липкой | Мёд
-Цветы на твоём подоконнике будут цвести, даже если ты забудешь их полить | Цветочек
+Жизнь будет как чак-чак: сладкой, медовой и чуть-чуть липкой | Чак-чак
+Цветы на твоём подоконнике будут цвести, даже если ты забудешь их полить | Семена
 Год будет как оливье: всего много, всё вперемешку, и всё равно вкусно | Баночка горошка
 Жизнь будет как мандарин: яркой, сочной и без косточек | Мандарин
-Год будет как шампанское: искристым, лёгким и немного ударит в голову | Таблетки от похмелья или энтеросгель
-Год будет как «Наполеон»: многослойным, сладким и с хрустящими моментами | Торт «Наполеон» или вафли
-Удача будет как кошка: сама придёт, уляжется рядом и замурлычет | Что-то с кошкой
-Жизнь будет как горячий пирожок: румяной, ароматной и с вкусной начинкой | Булочка`,
+Год будет как шампанское: искристым, лёгким и немного ударит в голову | Аспирин
+Год будет как вафля: хрустящим, сладким и в приятную клеточку | Вафли
+В новом году с тобой обязательно случится чудо. Первое — прямо сейчас! | Батончик «Чудо»
+Жизнь будет как горячая булочка: румяной, ароматной и с вишенкой внутри | Булочка с вишней
+Год будет хрустеть приятными сюрпризами | Сухарики
+Улыбка не будет сходить с лица — такая же широкая, как этот банан | Банан
+Тебя ждёт год, полный сочных событий | Груша
+Удача будет как чипсы: одной не обойдётся, захочется ещё и ещё | Чипсы
+За право сидеть рядом с тобой коллеги будут спорить, как за яблоко раздора | Яблоко`,
 facts:`Ест пряники с чесноком — и уверена, что это вкусно | Аня Б.
 Занималась необычным видом спорта и тренировалась у олимпийского чемпиона | Мадина
 Чуть не выпала с моста влюблённых, но чудом спаслась, зацепившись челюстью за ограждение | Полина
@@ -463,7 +469,8 @@ if(S&&!(S.factsV>=2)){S.data.facts=DEFDATA.facts;S.rd.who=undefined;delete S.rd.
 if(S&&!(S.crocV>=3)){S.data.croc=DEFDATA.croc;S.crocV=3}
 if(S&&S.prizesV===2){S.data.prizes=DEFDATA.prizes;S.prizesV=3}
 if(S&&!(S.prizesV>=2)){S.data.prizes=DEFDATA.prizes;S.data.croc=DEFDATA.croc;if(!(S.places||[]).some(Boolean))S.places=['Календари — каждому в команде','Новогодние мешочки — каждому в команде','Утешительные призы — каждому в команде','',''];S.prizesV=3}
-if(S&&S.predV!==4){S.data=S.data||{};S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=4}
+if(S&&S.predV!==4&&S.predV!==5){S.data=S.data||{};S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=4}
+if(S&&S.predV===4){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=5}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const score=i=>S.log.reduce((a,l)=>a+(l.t===i?l.p:0),0);
 function add(t,p,lbl){S.log.push({t,p,lbl});save();renderBar()}
@@ -638,8 +645,9 @@ function renderSetup(){
  $('addTeam').disabled=S.teams.length>=6;
  $('pplEd').innerHTML=S.teams.map((t,i)=>`<div><label id="pl${i}" style="color:${t.c}">${esc(t.n)}</label><textarea data-pp="${i}" placeholder="Имя Фамилия"></textarea></div>`).join('');
  $('pplEd').querySelectorAll('[data-pp]').forEach(x=>{x.value=S.teams[+x.dataset.pp].p||'';x.oninput=()=>{S.teams[+x.dataset.pp].p=x.value;save()}});
- wonUI();
- document.querySelectorAll('textarea[data-k]').forEach(x=>{x.value=S.data[x.dataset.k];x.oninput=()=>{S.data[x.dataset.k]=x.value;save()}})}
+ wonUI();scUI();
+ fillTA()}
+function fillTA(){document.querySelectorAll('textarea[data-k]').forEach(x=>{x.value=S.data[x.dataset.k];x.oninput=()=>{S.data[x.dataset.k]=x.value;save()}})}
 $('addTeam').onclick=()=>{S.teams.push({n:'Команда '+(S.teams.length+1),e:'⭐',c:COLORS[S.teams.length%COLORS.length],p:''});save();renderSetup()};
 $('goGame').onclick=$('setBack').onclick=()=>{S.started=true;save();SFX.open();goProg()};
 let rstArm=0;$('resetAll').onclick=()=>{if(Date.now()-rstArm>4000){rstArm=Date.now();$('resetAll').textContent='Точно сбросить? Нажмите ещё раз';return}
@@ -655,7 +663,7 @@ $('toSet').onclick=()=>{renderSetup();show('setup')};
 $('toHost').onclick=()=>{renderHost();show('host')};$('hostBack').onclick=()=>goProg();
 $('toMus').onclick=()=>openMusic();$('musBack').onclick=()=>goProg();
 $('hostPrz').oninput=e=>{S.data.prizes=e.target.value;save()};
-function renderHost(){$('hostPrz').value=S.data.prizes||'';
+function renderHost(){fillTA();$('hostPrz').value=S.data.prizes||'';
  while(S.places.length<S.teams.length)S.places.push('');
  $('prizesEd').innerHTML=S.teams.map((t,i)=>`<div class="trow" style="grid-template-columns:52px minmax(0,1fr)"><b style="font-size:24px;text-align:center">${['🥇','🥈','🥉'][i]||i+1}</b><input data-pl="${i}" value="${esc(S.places[i])}" placeholder="Например: торт на стол команды"></div>`).join('');
  $('prizesEd').querySelectorAll('[data-pl]').forEach(x=>x.oninput=()=>{S.places[+x.dataset.pl]=x.value;save()});
@@ -721,6 +729,8 @@ function wonMap(){const m={};(S.toasted||[]).forEach(n=>m[n]='тост');Object.
  if(S.log.length){S.teams.map((t,i)=>({i,s:score(i)})).sort((a,b)=>b.s-a.s).slice(0,3).forEach((r,k)=>people(r.i).forEach(n=>{if(!m[n])m[n]=(k+1)+' место'}))}
  (S.lotGot||[]).forEach(n=>m[n]='розыгрыш');(S.wonAdd||[]).forEach(n=>{if(!m[n])m[n]='вручную'});(S.wonDel||[]).forEach(n=>delete m[n]);return m}
 function winMark(names,why){S.wonAuto=S.wonAuto||{};names.forEach(n=>{if(n&&n!=='участник'){S.wonAuto[n]=why;S.wonDel=(S.wonDel||[]).filter(x=>x!==n)}});save()}
+function scUI(){const box=$('scEd');if(!box)return;box.innerHTML=S.teams.map((t,i)=>`<div class="cnt" style="--c:${t.c}"><div><b>${esc(t.e)} ${esc(t.n)}</b><small>${score(i)} очков</small></div><div class="ctl" style="gap:6px">${[-10,-5,5,10].map(d=>`<button class="btn sm ${d<0?'ghost':''}" data-sc="${i}" data-d="${d}">${d>0?'+':'−'}${Math.abs(d)}</button>`).join('')}</div></div>`).join('');
+ box.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{add(+b.dataset.sc,+b.dataset.d,'Поправка вручную');SFX.tick();scUI()})}
 function wonUI(){const box=$('wonEd');if(!box)return;const m=wonMap(),all=allPeople().map(x=>x.n);
  box.innerHTML=all.map(n=>`<button class="btn sm ${m[n]?'ok':'ghost'}" data-wn="${esc(n)}">${m[n]?'✓ ':''}${esc(n)}${m[n]?` <small style="opacity:.8;font-weight:600">· ${esc(m[n])}</small>`:''}</button>`).join('');
  box.querySelectorAll('[data-wn]').forEach(b=>b.onclick=()=>{const n=b.dataset.wn;S.wonAdd=(S.wonAdd||[]).filter(x=>x!==n);S.wonDel=(S.wonDel||[]).filter(x=>x!==n);
@@ -877,10 +887,10 @@ function drawRound(first){clearInterval(rTimer);rTimer=null;stopMel();qbgStop();
   body=`<span class="step">Вопрос ${st.i+1} из ${N}</span><div class="say">${esc(q.p)}</div>${q.t==='emoji'?`<div class="emoji">${q.e}</div>`:''}${q.t==='choice'?`<div class="opts">${q.o.map((o,i)=>`<div class="opt"><span class="k">${'АБВГ'[i]}</span>${esc(o)}</div>`).join('')}</div>`:''}${q.t==='mel'?`<button class="btn ghost" id="play" style="font-size:24px;padding:20px 34px">▶ Слушать</button>`:''}`;
   foot=`<div class="ctl"><button class="btn ghost sm" id="rP" ${st.i?'':'disabled'}>←</button><button class="btn ghost" id="tbtn">⏱ <span class="timer" id="tval">0:30</span></button>${st.i<N-1?`<button class="btn" id="rN">Следующий вопрос →</button>`:`<button class="btn" id="rA">📝 Сдаём листочки → ответы</button>`}</div>`}
  else if(st.ph==='a'){const q=Q[st.i],a=q.t==='choice'?q.o[q.c]:q.a;
-  body=`<span class="step">Ответ ${st.i+1} из ${N}</span><div class="mut" style="font-size:clamp(18px,2.4vw,24px);font-weight:800;max-width:900px">${esc(q.p)}</div>${q.t==='emoji'?`<div class="emoji" style="font-size:clamp(44px,8vw,80px)">${q.e}</div>`:''}${q.t==='mel'?`<button class="btn ghost sm" id="play">▶ Ещё раз</button>`:''}<div class="ans"><div class="a">${esc(a)}</div>${q.x?`<div class="x">${esc(q.x)}</div>`:''}</div>${rid==='who'?`<div class="ctl" style="margin-top:14px"><button class="btn sm ${(S.wonAuto||{})[a]?'ok':'ghost'}" id="wGot">${(S.wonAuto||{})[a]?'✓ Угадали — приз '+esc(a):'🎁 Кто-то угадал — приз '+esc(a)}</button></div>`:''}`;
+  body=`<span class="step">Ответ ${st.i+1} из ${N}</span><div class="mut" style="font-size:clamp(18px,2.4vw,24px);font-weight:800;max-width:900px">${esc(q.p)}</div>${q.t==='emoji'?`<div class="emoji" style="font-size:clamp(44px,8vw,80px)">${q.e}</div>`:''}${q.t==='mel'?`<button class="btn ghost sm" id="play">▶ Ещё раз</button>`:''}<div class="ans"><div class="a">${esc(a)}</div>${q.x?`<div class="x">${esc(q.x)}</div>`:''}</div>`;
   foot=`<div class="ctl"><button class="btn ghost sm" id="rP" ${st.i?'':'disabled'}>←</button>${st.i<N-1?`<button class="btn" id="rN">Следующий ответ →</button>`:`<button class="btn" id="rS">🧮 Подсчитать очки</button>`}</div>`}
  else{st.cnt=st.cnt||S.teams.map(()=>0);
-  body=`<span class="step">Сколько верных ответов у каждой команды?</span>${S.teams.map((t,i)=>`<div class="cnt" style="--c:${t.c}"><div><b>${esc(t.e)} ${esc(t.n)}</b><small>+${(st.cnt[i]||0)*10} очков</small></div><div class="sp"><button data-m="${i}" aria-label="Меньше">−</button><span>${st.cnt[i]||0}</span><button data-p="${i}" aria-label="Больше">+</button></div></div>`).join('')}`;
+  body=`<span class="step">Сколько верных ответов у каждой команды?</span>${S.teams.map((t,i)=>`<div class="cnt" style="--c:${t.c}"><div><b>${esc(t.e)} ${esc(t.n)}</b><small>+${(st.cnt[i]||0)*10} очков</small></div><div class="sp"><button data-m="${i}" aria-label="Меньше">−</button><span>${st.cnt[i]||0}</span><button data-p="${i}" aria-label="Больше">+</button></div></div>`).join('')}${rid==='who'&&st.done?(()=>{const W=S.wonAuto||{},A=[...new Set(Q.map(q=>q.a))],k=A.filter(n=>W[n]==='о ком речь').length;return `<div class="panel" style="margin-top:18px"><h2>🎁 Кому вручаем приз?</h2><p class="mut">Отмечено: ${k} из 5</p><div class="ctl">${A.map(n=>`<button class="btn sm ${W[n]==='о ком речь'?'ok':'ghost'}" data-wp="${esc(n)}">${W[n]==='о ком речь'?'✓ ':''}${esc(n)}</button>`).join('')}</div></div>`})():''}`;
   foot=`<div class="ctl"><button class="btn ghost sm" id="rBackA">← К ответам</button><button class="btn ok" id="rAw" ${st.done?'disabled':''}>${st.done?'✓ Очки начислены':'Начислить очки'}</button></div>`}
  $('rv').innerHTML=`${head}<div class="rq"><div class="rbody">${body}</div><div class="rfoot">${foot}</div></div>${from!=='quiz'?'<div class="bf"><button class="btn ok" id="rDone">✓ Готово — к программе</button></div>':''}`;
  const go=(ph,i)=>{st.ph=ph;st.i=i;save();SFX.click();drawRound()};
@@ -903,6 +913,7 @@ function drawRound(first){clearInterval(rTimer);rTimer=null;stopMel();qbgStop();
  if($('tbtn'))$('tbtn').onclick=()=>{if(rTimer){clearInterval(rTimer);rTimer=null;qbgStop();$('tval').textContent=tf(TS);$('tval').classList.remove('low');return}startT()};
  $('rv').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=+b.dataset.m;st.cnt[i]=Math.max(0,(st.cnt[i]||0)-1);save();SFX.tick();drawRound()});
  $('rv').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;st.cnt[i]=Math.min(N,(st.cnt[i]||0)+1);save();SFX.tick();drawRound()});
+ document.querySelectorAll('[data-wp]').forEach(b=>b.onclick=()=>{const n=b.dataset.wp;S.wonAuto=S.wonAuto||{};if(S.wonAuto[n]==='о ком речь')delete S.wonAuto[n];else{S.wonAuto[n]='о ком речь';S.wonDel=(S.wonDel||[]).filter(x=>x!==n)}save();SFX.tick();drawRound()});
  if($('rAw')&&!st.done)$('rAw').onclick=()=>{st.cnt.forEach((c,i)=>{if(c)add(i,c*10,m.n)});st.done=true;save();const mx=Math.max(...st.cnt);const w=st.cnt.indexOf(mx);
   if(mx>0&&st.cnt.filter(c=>c===mx).length===1)cel(w,'Раунд «'+m.n+'» выигрывает команда');else{SFX.yes();confetti()}drawRound()}}
 
@@ -915,7 +926,7 @@ function confetti(){const c=$('cf'),x=c.getContext('2d');c.width=innerWidth;c.he
  (function f(){if(c.style.display!=='none'){x.clearRect(0,0,W,H);x.fillStyle='#fff';F.forEach(p=>{p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.globalAlpha=.35+p.r/6;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()})}requestAnimationFrame(f)})()})();
 
 /* ================= СТАРТ ================= */
-if(S.started)goProg();else{renderSetup();show('setup')}
+S.started=true;save();goProg();
 musInit();
 }
 </script>
