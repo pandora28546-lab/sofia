@@ -402,7 +402,12 @@ pred:`Зарплата вырастет так, что кошелёк перес
 В новом году с тобой обязательно случится чудо. Первое — прямо сейчас! | Батончик «Чудо»
 Жизнь будет как горячая булочка: румяной, ароматной и с вишенкой внутри | Булочка с вишней
 Удача будет как чипсы: одной не обойдётся, захочется ещё и ещё | Чипсы
-За право сидеть рядом с тобой коллеги будут спорить, как за яблоко раздора | Яблоко`,
+За право сидеть рядом с тобой коллеги будут спорить, как за яблоко раздора | Яблоко
+Хорошее настроение прилипнет к тебе на весь год | Жвачка
+Все трудные задачи будут щёлкаться как семечки | Семечки
+Даже если жизнь подкинет лимон, у тебя получится лимонад | Лимон
+Все дела будут решаться быстро, за три минуты, как эта лапша | Доширак
+Плакать в новом году будешь только от смеха | Бумажные платочки`,
 facts:`Ест пряники с чесноком — и уверена, что это вкусно | Аня Б.
 Занималась необычным видом спорта и тренировалась у олимпийского чемпиона | Мадина
 Чуть не выпала с моста влюблённых, но чудом спаслась, зацепившись челюстью за ограждение | Полина
@@ -467,8 +472,9 @@ if(S&&!(S.crocV>=3)){S.data.croc=DEFDATA.croc;S.crocV=3}
 if(S&&S.prizesV===2){S.data.prizes=DEFDATA.prizes;S.prizesV=3}
 if(S&&!(S.prizesV>=2)){S.data.prizes=DEFDATA.prizes;S.data.croc=DEFDATA.croc;if(!(S.places||[]).some(Boolean))S.places=['Календари — каждому в команде','Новогодние мешочки — каждому в команде','Утешительные призы — каждому в команде','',''];S.prizesV=3}
 if(S&&!(S.predV>=4)){S.data=S.data||{};S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=4}
-if(S&&S.predV===5){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=6}
-if(S&&S.predV===4){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=6}
+if(S&&S.predV===6){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=7}
+if(S&&S.predV===5){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=7}
+if(S&&S.predV===4){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=7}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const score=i=>S.log.reduce((a,l)=>a+(l.t===i?l.p:0),0);
 function add(t,p,lbl){S.log.push({t,p,lbl});save();renderBar()}
