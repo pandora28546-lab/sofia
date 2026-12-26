@@ -398,7 +398,7 @@ prizes:`ПРЕДСКАЗАНИЯ — подарок каждому (список
 РОЗЫГРЫШ В КОНЦЕ — всё, что осталось`,
 pred:`Зарплата вырастет так, что кошелёк перестанет закрываться | Шоколадная монета
 Тебя ждёт много путешествий: на работу и обратно, зато каждый день! | Китайская сладость
-В новом году ты будешь сиять так, что коллеги начнут щуриться | Что-то блестящее
+В новом году ты точно не будешь тормозить: все дела пойдут как по маслу | Сникерс
 Тебя ждёт горячий роман… с горячим напитком | Кофе
 Тебя будут хвалить так часто, что придётся завести блокнот для комплиментов | Блокнот
 Девиз твоего года: «Спокойствие, только спокойствие» | Антистресс
@@ -408,9 +408,9 @@ pred:`Зарплата вырастет так, что кошелёк перес
 Тебя ждёт тёплый год во всех смыслах | Носки
 Летом тебя ждёт море. Ну или хотя бы ванна с пеной | Бомбочка для ванны
 У тебя появится новое хобби, и ты не бросишь его до самого марта | Раскраска-антистресс
-Каждый понедельник в 2027 году будет ощущаться как пятница | Пиво
+Каждый понедельник в 2027 году будет ощущаться как пятница | Рыбная соломка
 Звёзды обещают тебе повышение… настроения! | Хлопушка
-Твоя буква «Р» станет такой раскатистой, что тигры позавидуют | Что-то с тигром
+Твой год будет как хорошее кино: с юмором, приключениями и счастливым концом. Осталось только запастись попкорном! | Попкорн
 Все дети будут слушаться тебя с первого раза. Свои — хотя бы со второго | Детское пюре
 Тебя будут встречать с такой радостью, будто ты Дед Мороз с мешком подарков | Шоколадный Дед Мороз
 Тебя ждёт столько объятий, что придётся записываться в очередь | Блокнот
@@ -427,7 +427,7 @@ pred:`Зарплата вырастет так, что кошелёк перес
 Удача будет как чипсы: одной не обойдётся, захочется ещё и ещё | Чипсы
 За право сидеть рядом с тобой коллеги будут спорить, как за яблоко раздора | Яблоко
 Хорошее настроение прилипнет к тебе на весь год | Жвачка
-Все трудные задачи будут щёлкаться как семечки | Семечки
+Все трудные задачи будут щёлкаться как орешки | Орешки
 Даже если жизнь подкинет лимон, у тебя получится лимонад | Лимон
 Все дела будут решаться быстро, за три минуты, как эта лапша | Доширак
 Плакать в новом году будешь только от смеха | Бумажные платочки`,
@@ -497,9 +497,10 @@ if(S&&S.prizesV===2){S.data.prizes=DEFDATA.prizes;S.prizesV=3}
 if(S&&!(S.prizesV>=2)){S.data.prizes=DEFDATA.prizes;S.data.croc=DEFDATA.croc;if(!(S.places||[]).some(Boolean))S.places=['Календари — каждому в команде','Новогодние мешочки — каждому в команде','Кружки — каждому в команде','',''];S.prizesV=3}
 if(S&&S.prizesV===3){S.data.prizes=DEFDATA.prizes;if(S.places[2]==='Утешительные призы — каждому в команде')S.places[2]='Кружки — каждому в команде';S.prizesV=4}
 if(S&&!(S.predV>=4)){S.data=S.data||{};S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=4}
-if(S&&S.predV===6){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=7}
-if(S&&S.predV===5){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=7}
-if(S&&S.predV===4){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=7}
+if(S&&S.predV===7){S.data.pred=DEFDATA.pred;S.predV=8}
+if(S&&S.predV===6){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=8}
+if(S&&S.predV===5){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=8}
+if(S&&S.predV===4){S.data.pred=DEFDATA.pred;S.predUsed=[];S.predPpl=[];S.predWho={};S.predV=8}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const score=i=>S.log.reduce((a,l)=>a+(l.t===i?l.p:0),0);
 function add(t,p,lbl){S.log.push({t,p,lbl});save();renderBar()}
@@ -625,7 +626,7 @@ function playMel(m){stopMel();const a=ac();if(!a||muted)return;const bus=a.creat
 /* диктор */
 let lastSay='';
 /* голос диктора: готовые mp3 (голос Дмитрий), иначе голос браузера */
-const VO=new Set('o3u3ns 1yvn1qv hqui88 88jps4 yszwgq 11d3c8s 1ho5rji xncqme hwc027 1ff25y2 12pv7gv 12kzetj pp09dg 1xxkzb8 yuzi56 10gmavd 1nytp7j lho2wb 1c4ium7 uqalba afvlrp 1kjnb84 6dmxxp 1jbqvlq 108i5y0 d8sb6 1b1l3js 1hpay5t r2n986 14e4x47 19fr2o2 9dbvfd tpc6up 1hoa01p 1fqouc1 143ldi e6oclz a4y1z0 1qvvpsp 1qx0h4y 14dfa1s xct4a2 1v31cao 2ouyst rzm3i6 1su2n4z yggw1x h00bza grrhek i8rmn2 olyflo 9c2a8p 1d6enq2 1j8rzun y76948 qa6r1x 39tquv fon5aw 67yvf9 1l60qy3 18pzr03 5o5p35 iju5rl 1f1h6tr 1mg3hvi wsbg2f 17k2dn5 axiny1 1jtzdvo hi0ed4 5muvep 15ne07e 1ganrdc 1hcgbki wj940a 13woe2k 1spbtr3 ry0m1b 150szwa 10upwhh l3itte 1k6ccfe 1ehapb9 vybwoi op897e 1ppjzyk tc18t5 1p3n8o8 lnahdd 1rj37uq 150j00i kl5ns1 1lounc2 173sxy 1glai2s 1alosd0 j9usjt 6e9tfq 16n8nmn d2gz3a gn6khw c799uv 1qqfu9f od87w0 v4626f 1avnsy1 1fth5my 1ilq3qt kyp0tl kld7bs vqp30t ifkocz vet079 cmvby8 hy7kqq 11syhqs 1i1faow 94cfp6 1s2sgm1 us1234 1ro1whd 1gynkbc 1uj7fze 1j0vl16 1enoujp 8z5wlx ccuvar 1rmo5cn 3b3yrq mbyb7r nh13nl 1m5ga2c 14doz5b 1b9798c jovapw u0ihrs qtahiv cir2ca 1s9hi43 18f5ctp ragoxk dk6f3n f6q33a wqn3ax c83l0m 1ggigro 1dpxyf4 1mnfyn1 6ptin4 5l3du7 rqo17g 1hmhnra 14rtnbf domqls zzk8st f7kava 151aj0a dh0g4p 18g0qr1 1dv61ab 1t9epi6 6hgwli 1nsgup9 rdnr0f 59xzhl 1a7zgvz jd2ujl 48mhs4 j713ka 1rseg9c l9f1kg 51mfp3 1cdn9ip 1hmi2e1 x7pjq7 1rmplad 1p3tawi ooutum auex6l 8mntfj 1h73lap 1siretf 5nsqwi 4segkt hwu6bt jrj7py 1bi0301 k14bh1 a5qgrb 14ns7z8 113lddt qav4nr qlrh9y 19v44qm y2dyv7 11dlhwo gxuefm 1yqvnw2 ho198y 1bhbzuo 1akopad 148ve26 hi3plz v0n26 80gkii 47g89a jvqw0s 8dh0k 10mrcuy 1ez9wdj cwcqwq 112fy8c nkespz 1i2yz0i rzsirz 1o0csi9 v8ddpx 16jx7ac 7q1hz8 1csey9k 14kt4iq 1s5m8h0 1nqdnag ecas4r 1x49o0u 1ty7h55 1mh9cqp 1nws58k 1sb51sj 11psskr'.split(' '));
+const VO=new Set('o3u3ns 1yvn1qv hqui88 88jps4 yszwgq 11d3c8s 1ho5rji xncqme hwc027 1ff25y2 12pv7gv 12kzetj pp09dg 1xxkzb8 yuzi56 10gmavd 1nytp7j lho2wb 1c4ium7 uqalba afvlrp 1kjnb84 6dmxxp 1jbqvlq 108i5y0 d8sb6 1b1l3js 1hpay5t r2n986 14e4x47 19fr2o2 9dbvfd tpc6up 1hoa01p 1fqouc1 143ldi e6oclz a4y1z0 1qvvpsp 1qx0h4y 14dfa1s xct4a2 1v31cao 2ouyst rzm3i6 1su2n4z yggw1x h00bza grrhek i8rmn2 olyflo 9c2a8p 1d6enq2 1j8rzun y76948 qa6r1x 39tquv fon5aw 67yvf9 1l60qy3 18pzr03 5o5p35 iju5rl 1f1h6tr 1mg3hvi wsbg2f 17k2dn5 axiny1 1jtzdvo hi0ed4 5muvep 15ne07e 1ganrdc 1hcgbki wj940a 13woe2k 1spbtr3 ry0m1b 150szwa 10upwhh l3itte 1k6ccfe 1ehapb9 vybwoi op897e 1ppjzyk tc18t5 1p3n8o8 lnahdd 1rj37uq 150j00i kl5ns1 1lounc2 173sxy 1glai2s 1alosd0 j9usjt 6e9tfq 1vp6vl2 d2gz3a gn6khw c799uv 1qqfu9f od87w0 v4626f 1avnsy1 1fth5my 1ilq3qt kyp0tl kld7bs muxok3 ifkocz vet079 cmvby8 hy7kqq 11syhqs 1i1faow 94cfp6 1s2sgm1 us1234 1ro1whd 1gynkbc 1uj7fze 1j0vl16 1enoujp 8z5wlx ccuvar ebyo1w 3b3yrq mbyb7r nh13nl 1m5ga2c 14doz5b 1b9798c jovapw u0ihrs qtahiv cir2ca 1s9hi43 18f5ctp ragoxk dk6f3n f6q33a wqn3ax c83l0m 1ggigro 1dpxyf4 1mnfyn1 6ptin4 5l3du7 rqo17g 1hmhnra 14rtnbf domqls zzk8st f7kava 151aj0a dh0g4p 18g0qr1 1dv61ab 1t9epi6 6hgwli 1nsgup9 rdnr0f 59xzhl 1a7zgvz jd2ujl 48mhs4 j713ka 1rseg9c l9f1kg 51mfp3 1cdn9ip 1hmi2e1 x7pjq7 1rmplad 1p3tawi ooutum auex6l 8mntfj 1h73lap 1siretf 5nsqwi 4segkt hwu6bt jrj7py 1bi0301 k14bh1 a5qgrb 14ns7z8 113lddt qav4nr qlrh9y 19v44qm y2dyv7 11dlhwo gxuefm 1yqvnw2 ho198y 1bhbzuo 1akopad 148ve26 hi3plz v0n26 80gkii 47g89a jvqw0s 8dh0k 10mrcuy 1ez9wdj cwcqwq 112fy8c nkespz 1i2yz0i rzsirz 1o0csi9 v8ddpx 16jx7ac 7q1hz8 1csey9k 14kt4iq 1s5m8h0 1nqdnag ecas4r 1x49o0u 1ty7h55 1mh9cqp 1nws58k 1sb51sj 11psskr'.split(' '));
 const vh=t=>{let x=2166136261;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x.toString(36)};
 const VOA=new Audio();VOA.preload='auto';let VOQ=0;
 document.addEventListener('pointerdown',()=>{if(!VOA.src){VOA.src='vo/s.mp3';VOA.play().catch(()=>{})}},{once:true});
